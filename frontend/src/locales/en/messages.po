@@ -83,10 +83,10 @@ msgid "Hand over"
 msgstr "Hand over"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: this.props.userName
+#. placeholder {name}: this.props.userName
 #: src/components/parent/ParentView.tsx:71
 msgid "Hello {name}"
-msgstr "Hello {0}"
+msgstr "Hello {name}"
 
 #. js-lingui-explicit-id
 #: src/components/login/Login.tsx:44
