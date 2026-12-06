@@ -43,7 +43,7 @@ class ParentView extends React.Component<ParentProps, ParentState> {
   }
 
   render() {
-    const name = this.props.userName;
+    const name = this.props.userName.split(" ")[0];
     return (
       <div>
         <h2 className="parent-greeting">
