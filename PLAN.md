@@ -8,13 +8,6 @@ Decisions taken with the maintainer:
 - #4 "daily budget" means the **one-time initial duration**; an expired timer stays expired
   until the parent continues/resets it.
 - #5 hand-over is via **QR code + copyable link only** — no email sending.
-- **Staging branch for previews** (decided 2026-12-06): feature branches are merged into
-  `staging` first and tested on the single Vercel branch alias
-  `zeitum-git-staging-10e611-christian-schejas-projects.vercel.app` (the only preview host
-  that needs to be in Firebase Authentication → Authorized domains); only after it works there
-  is `staging` merged into `main` (production, zeitum.de). The agent may auto-push to
-  `staging` when there is something for the maintainer to review. This avoids adding a new
-  Firebase authorized domain for every feature branch.
 
 ## Phase 1 — #4 Create new timer with a configurable budget
 
