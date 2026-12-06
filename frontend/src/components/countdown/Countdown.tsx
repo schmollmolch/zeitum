@@ -46,9 +46,7 @@ export const getCurrentSecondsLeft = (timer: Timer): number => {
 };
 
 export const Countdown = (props: Props) => {
-  const [state, setState] = React.useState({
-    current_seconds_left: getCurrentSecondsLeft(props.timer)
-  });
+  const [, setTick] = React.useState(0);
   const [linkCopied, setLinkCopied] = React.useState(false);
 
   const link = `${window.location.origin}/t/${props.timer.id}`;
@@ -62,12 +60,13 @@ export const Countdown = (props: Props) => {
   React.useEffect(() => {
     if (props.timer.status !== "running") return;
     const interval = setInterval(() => {
-      const left = getCurrentSecondsLeft(props.timer);
-      setState({ current_seconds_left: left });
-      if (left <= 0) props.expireTimer();
+      setTick(t => t + 1);
+      if (getCurrentSecondsLeft(props.timer) <= 0) props.expireTimer();
     }, 1000);
     return () => clearInterval(interval);
   }, [props.timer, props.expireTimer]);
+
+  const currentSecondsLeft = getCurrentSecondsLeft(props.timer);
 
   return (
     <IonCard>
@@ -90,9 +89,7 @@ export const Countdown = (props: Props) => {
       <IonCardContent>
         <div className="timer-card-body">
           <div className="timer-main">
-            <div className="timer-time">
-              {format(state.current_seconds_left)}
-            </div>
+            <div className="timer-time">{format(currentSecondsLeft)}</div>
             <CountdownRunningState
               state={props.timer.status}
               pause={props.pauseTimer}
