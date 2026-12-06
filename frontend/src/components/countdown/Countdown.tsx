@@ -11,7 +11,6 @@ import { QRCodeSVG } from "qrcode.react";
 import { checkmarkOutline, linkOutline, trashOutline } from "ionicons/icons";
 import { Timer } from "../../../../types";
 import { CountdownRunningState } from "./CountdownRunningState";
-import { KidAnimation } from "../common/KidAnimation";
 import { i18n } from "../../i18n";
 
 interface Props {
@@ -92,7 +91,6 @@ export const Countdown = (props: Props) => {
             ></CountdownRunningState>
           </div>
           <div className="timer-qr">
-            <KidAnimation status={props.timer.status} />
             <QRCodeSVG value={link} size={128} />
             <IonButton
               fill="clear"

@@ -74,9 +74,8 @@
   align-items: center;
 }
 
-.timer-qr .kid-animation {
-  max-width: 128px;
-  margin-bottom: 8px;
+.child-card-content .kid-animation {
+  margin: 0 0 12px auto;
 }
 
 .no-timers {
