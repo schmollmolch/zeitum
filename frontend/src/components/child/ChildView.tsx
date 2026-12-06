@@ -2,6 +2,7 @@ import React from "react";
 import { useParams } from "react-router-dom";
 import {
   IonBadge,
+  IonButton,
   IonCard,
   IonCardContent,
   IonCardHeader,
@@ -13,6 +14,7 @@ import { Trans } from "@lingui/react/macro";
 import {
   collectionGroup,
   documentId,
+  DocumentReference,
   onSnapshot,
   query,
   where
@@ -20,7 +22,11 @@ import {
 import { db } from "../../firebase";
 import { Timer } from "../../../../types";
 import { format, getCurrentSecondsLeft } from "../countdown";
-import { registerChildPush } from "../parent/push";
+import {
+  checkPushSupport,
+  PushSupportStatus,
+  registerChildPush
+} from "../parent/push";
 
 export const ChildView = () => {
   const { timerId } = useParams<{ timerId: string }>();
@@ -28,6 +34,14 @@ export const ChildView = () => {
     undefined
   );
   const [secondsLeft, setSecondsLeft] = React.useState(0);
+  const [pushStatus, setPushStatus] = React.useState<PushSupportStatus | null>(
+    null
+  );
+  const timerDocRef = React.useRef<DocumentReference | null>(null);
+
+  React.useEffect(() => {
+    void checkPushSupport().then(setPushStatus);
+  }, []);
 
   React.useEffect(() => {
     if (!timerId) return;
@@ -42,7 +56,10 @@ export const ChildView = () => {
       }
       const docSnap = snap.docs[0];
       setTimer({ id: docSnap.id, ...(docSnap.data() as Omit<Timer, "id">) });
-      void registerChildPush(docSnap.ref);
+      timerDocRef.current = docSnap.ref;
+      void registerChildPush(docSnap.ref).then(() =>
+        checkPushSupport().then(setPushStatus)
+      );
     });
     return () => unsubscribe();
   }, [timerId]);
@@ -81,6 +98,43 @@ export const ChildView = () => {
           <IonBadge color="danger">
             <Trans id="Timer expired!">Timer expired!</Trans>
           </IonBadge>
+        )}
+        {pushStatus === "not-installed" && (
+          <IonBadge color="warning">
+            <Trans id="Notifications need the app on the home screen">
+              Add zeitum to your home screen (Share → Add to Home Screen), then
+              open this timer link again to get notified.
+            </Trans>
+          </IonBadge>
+        )}
+        {pushStatus === "permission-denied" && (
+          <IonBadge color="warning">
+            <Trans id="Notifications are blocked">
+              Notifications are blocked. Please allow them in the browser
+              settings.
+            </Trans>
+          </IonBadge>
+        )}
+        {pushStatus === "unsupported" && (
+          <IonBadge color="warning">
+            <Trans id="Notifications not supported here">
+              Notifications are not supported in this browser.
+            </Trans>
+          </IonBadge>
+        )}
+        {pushStatus === "permission-default" && (
+          <IonButton
+            size="small"
+            onClick={() => {
+              if (timerDocRef.current) {
+                void registerChildPush(timerDocRef.current).then(() =>
+                  checkPushSupport().then(setPushStatus)
+                );
+              }
+            }}
+          >
+            <Trans id="Enable notifications">Enable notifications</Trans>
+          </IonButton>
         )}
       </IonCardContent>
     </IonCard>
