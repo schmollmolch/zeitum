@@ -105,15 +105,6 @@ export const ChildView = () => {
     return () => clearInterval(interval);
   }, [timers]);
 
-  const primaryTimer =
-    timers && timers.length > 0
-      ? timers
-          .slice()
-          .sort(
-            (a, b) => getCurrentSecondsLeft(a) - getCurrentSecondsLeft(b)
-          )[0]
-      : null;
-
   let content: React.ReactNode;
   if (timers === undefined) {
     content = <IonSpinner name="crescent" />;
@@ -130,11 +121,6 @@ export const ChildView = () => {
   } else {
     content = (
       <>
-        {primaryTimer && (
-          <div className="child-animation">
-            <KidAnimation status={primaryTimer.status} />
-          </div>
-        )}
         {timers.map(timer => {
           const left = secondsLeft[timer.id] ?? getCurrentSecondsLeft(timer);
           return (
@@ -152,6 +138,7 @@ export const ChildView = () => {
                 </IonCardTitle>
               </IonCardHeader>
               <IonCardContent className="child-card-content">
+                <KidAnimation status={timer.status} />
                 {timer.status === "expired" && (
                   <IonBadge color="danger">
                     <Trans id="Timer expired!">Timer expired!</Trans>

@@ -80,10 +80,8 @@
   align-items: center;
 }
 
-.child-animation {
-  display: flex;
-  justify-content: center;
-  margin: 8px 0;
+.child-card-content .kid-animation {
+  margin: 0 0 12px auto;
 }
 
 .child-status {
