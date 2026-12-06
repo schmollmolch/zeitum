@@ -62,19 +62,21 @@ export const Countdown = (props: Props) => {
 
   return (
     <IonCard>
-      <IonCardHeader className="timer-card-header">
-        <IonCardTitle className="timer-card-title">
-          {props.timer.name}
-        </IonCardTitle>
-        <IonButton
-          fill="clear"
-          color="danger"
-          className="timer-delete-button"
-          aria-label={i18n._("Delete")}
-          onClick={props.onDelete}
-        >
-          <IonIcon slot="icon-only" icon={trashOutline} />
-        </IonButton>
+      <IonCardHeader>
+        <div className="timer-card-header">
+          <IonCardTitle className="timer-card-title">
+            {props.timer.name}
+          </IonCardTitle>
+          <IonButton
+            fill="clear"
+            color="danger"
+            className="timer-delete-button"
+            aria-label={i18n._("Delete")}
+            onClick={props.onDelete}
+          >
+            <IonIcon slot="icon-only" icon={trashOutline} />
+          </IonButton>
+        </div>
       </IonCardHeader>
       <IonCardContent>
         <div className="timer-card-body">
