@@ -94,7 +94,7 @@ const createTimerEffect = (action$: Observable<RootAction>) =>
           const user = auth.currentUser;
           if (!user) throw new Error("not logged in");
           const headers = await authHeaders();
-          const res = await fetch(`/api/timer/${encodeURI(user.uid)}`, {
+          const res = await fetch(`/api/timer?id=${encodeURIComponent(user.uid)}`, {
             method: "POST",
             headers: { "content-type": "application/json", ...headers },
             body: JSON.stringify(timer)
