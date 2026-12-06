@@ -20,7 +20,12 @@ import {
 } from "firebase/firestore";
 import { db } from "../../firebase";
 import { Timer } from "../../../../types";
-import { format, getCurrentSecondsLeft } from "../countdown";
+import {
+  format,
+  getCountdownColor,
+  getCurrentSecondsLeft,
+  LOW_TIME_SECONDS
+} from "../countdown";
 import {
   checkPushSupport,
   PushSupportStatus,
@@ -91,7 +96,15 @@ export const ChildView = () => {
     <IonCard>
       <IonCardHeader>
         <IonCardSubtitle>{timer.name}</IonCardSubtitle>
-        <IonCardTitle>{format(secondsLeft)}</IonCardTitle>
+        <IonCardTitle
+          style={
+            secondsLeft <= LOW_TIME_SECONDS
+              ? { color: getCountdownColor(secondsLeft) }
+              : undefined
+          }
+        >
+          {format(secondsLeft)}
+        </IonCardTitle>
       </IonCardHeader>
       <IonCardContent className="child-card-content">
         <KidAnimation status={timer.status} />

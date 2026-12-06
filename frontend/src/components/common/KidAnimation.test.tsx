@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React, { act } from "react";
 import { it, expect, vi, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { KidAnimation, SCENES } from "./KidAnimation";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -32,6 +32,23 @@ it("animates while running and switches to a different scene every 20s", () => {
     vi.advanceTimersByTime(20000);
   });
   expect(el.getAttribute("data-scene")).not.toBe(second);
+});
+
+it("switches scene on click and stops the automatic rotation", () => {
+  vi.useFakeTimers();
+  render(<KidAnimation status="running" />);
+  const el = screen.getByTestId("kid-animation");
+  const first = el.getAttribute("data-scene");
+  act(() => {
+    fireEvent.click(el);
+  });
+  const afterClick = el.getAttribute("data-scene");
+  expect(SCENES).toContain(afterClick);
+  expect(afterClick).not.toBe(first);
+  act(() => {
+    vi.advanceTimersByTime(120000);
+  });
+  expect(el.getAttribute("data-scene")).toBe(afterClick);
 });
 
 it("does not switch scenes while not running", () => {
