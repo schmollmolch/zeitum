@@ -34,6 +34,29 @@ implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
   (#4). Hand-over via QR code + copyable link only, no email (#5). (Feature-level details
   live in PLAN.md, not here.)
 
+## Operational notes (learned 2026-12-06)
+
+- **FCM push registration must use the app's own service worker**
+  (`navigator.serviceWorker.ready` passed as `serviceWorkerRegistration` to `getToken` in
+  `frontend/src/components/parent/push.ts`). Without it FCM fetches `/firebase-messaging-sw.js`,
+  the SPA fallback serves `index.html` as `text/html`, and registration fails with
+  `messaging/failed-service-worker-registration`.
+- **Verify a preview by probing it**: `/` → 200 built SPA (hashed `/assets/*.js`),
+  `/api/status` → 200 JSON, `/api/timer?id=x` → 401 (function alive; HTML/404 means the
+  functions did not deploy). Preview URLs are behind Vercel SSO
+  (`all_except_custom_domains`), so probe via the authenticated connector share link, not a
+  plain browser fetch while logged in.
+- **Function runtime logs** (`get_runtime_logs`, source `function`): hobby plan retains only
+  ~1 h — query `since: "30m"`. `ERR_REQUIRE_ESM` at startup means an ESM-only dep in the
+  lambda (see the jose pin above).
+- **Local dev serves the API too**: `frontend/vite.api-plugin.ts` loads `frontend/api/*`
+  under `/api/*` during `vite dev`, so `yarn workspace @zeitum/app dev` is fully self-contained.
+- **Merging PRs happens in the GitHub UI** — mutating GitHub API calls (`gh pr merge`,
+  `gh api PUT .../merge`) are blocked for the agent token; PRs stay green and mergeable.
+- Expiry cron: `.github/workflows/expire.yml` calls `https://zeitum.de/api/expire` with
+  header `x-cron-secret`.
+- `zeitum-devops-agent` (Mistral managed agent) exists for Vercel deployment triage.
+
 ## Deploy targets
 
 - `main` → production https://zeitum.de
