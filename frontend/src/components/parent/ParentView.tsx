@@ -57,7 +57,13 @@ class ParentView extends React.Component<ParentProps, ParentState> {
             pauseTimer={() => this.props.pauseTimer(timer)}
             continueTimer={() => this.props.continueTimer(timer)}
             expireTimer={() => this.props.expireTimer(timer)}
-            onDelete={() => this.setState({ deleteCandidate: timer })}
+            onDelete={() => {
+              if (timer.status === "expired") {
+                this.props.deleteTimer(timer);
+              } else {
+                this.setState({ deleteCandidate: timer });
+              }
+            }}
           />
         ))}
         <IonAlert

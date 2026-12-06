@@ -24,16 +24,22 @@ interface Props {
 
 export const KidAnimation = ({ status }: Props) => {
   const [scene, setScene] = React.useState<Scene>(SCENES[0]);
+  const [manual, setManual] = React.useState(false);
   const running = status === "running";
 
   React.useEffect(() => {
-    if (!running) return;
+    if (!running || manual) return;
     const interval = setInterval(
       () => setScene(prev => nextScene(prev)),
       SCENE_INTERVAL_MS
     );
     return () => clearInterval(interval);
-  }, [running]);
+  }, [running, manual]);
+
+  const switchScene = () => {
+    setManual(true);
+    setScene(prev => nextScene(prev));
+  };
 
   const className =
     "kid-animation" +
@@ -46,6 +52,7 @@ export const KidAnimation = ({ status }: Props) => {
       data-testid="kid-animation"
       data-scene={scene}
       data-status={status}
+      onClick={switchScene}
     >
       <svg viewBox="0 0 240 140" aria-hidden="true">
         <Background />

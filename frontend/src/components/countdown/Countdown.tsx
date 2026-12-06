@@ -29,6 +29,14 @@ export const format = (totalSeconds: number): string => {
   return h + ":" + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
 };
 
+export const LOW_TIME_SECONDS = 10 * 60;
+
+export const getCountdownColor = (totalSeconds: number): string => {
+  const clamped = Math.max(0, Math.min(LOW_TIME_SECONDS, totalSeconds));
+  const hue = Math.round(60 * (clamped / LOW_TIME_SECONDS));
+  return `hsl(${hue} 100% 40%)`;
+};
+
 export const getCurrentSecondsLeft = (timer: Timer): number => {
   if (timer.status !== "running") return timer.remainingSecondsSinceLastStart;
   const endsAt =
