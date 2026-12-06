@@ -43,10 +43,11 @@ class ParentView extends React.Component<ParentProps, ParentState> {
   }
 
   render() {
+    const name = this.props.userName;
     return (
       <div>
         <h2 className="parent-greeting">
-          <Trans id="Hello {name}">Hello {this.props.userName}</Trans>
+          <Trans id="Hello {name}">Hello {name}</Trans>
         </h2>
         <CreateTimerForm />
         {this.props.timers.map(timer => (
