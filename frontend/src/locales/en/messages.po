@@ -14,14 +14,40 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:136
+#: src/App.tsx:52
+msgid "Logout"
+msgstr "Logout"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:67
 msgid "Really delete this timer?"
 msgstr "Really delete this timer?"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:139
+#: src/components/parent/ParentView.tsx:70
 msgid "Cancel"
 msgstr "Cancel"
+
+#. js-lingui-explicit-id
+#: src/components/countdown/Countdown.tsx:74
+#: src/components/parent/ParentView.tsx:74
+msgid "Delete"
+msgstr "Delete"
+
+#. js-lingui-explicit-id
+#: src/components/countdown/Countdown.tsx:98
+msgid "Copy link"
+msgstr "Copy link"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:111
+#~ msgid "Copied!"
+#~ msgstr "Copied!"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:95
+#~ msgid "Hand over"
+#~ msgstr "Hand over"
 
 #: src/components/common/Progress.tsx:3
 #~ msgid "{0}"
@@ -47,25 +73,9 @@ msgstr "Continue"
 #~ msgstr "Continue..."
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:111
-msgid "Copied!"
-msgstr "Copied!"
-
-#. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:113
-msgid "Copy link"
-msgstr "Copy link"
-
-#. js-lingui-explicit-id
 #: src/components/parent/CreateTimerForm.tsx:76
 msgid "Create timer"
 msgstr "Create timer"
-
-#. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:126
-#: src/components/parent/ParentView.tsx:143
-msgid "Delete"
-msgstr "Delete"
 
 #. js-lingui-explicit-id
 #: src/components/parent/CreateTimerForm.tsx:67
@@ -78,13 +88,7 @@ msgid "Enable notifications"
 msgstr "Enable notifications"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:95
-msgid "Hand over"
-msgstr "Hand over"
-
-#. js-lingui-explicit-id
-#. placeholder {name}: this.props.userName
-#: src/components/parent/ParentView.tsx:71
+#: src/components/parent/ParentView.tsx:50
 msgid "Hello {name}"
 msgstr "Hello {name}"
 
@@ -116,11 +120,6 @@ msgid "Login with Google"
 msgstr "Login with Google"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:164
-msgid "Logout"
-msgstr "Logout"
-
-#. js-lingui-explicit-id
 #: src/components/parent/CreateTimerForm.tsx:51
 msgid "Name"
 msgstr "Name"
@@ -131,7 +130,7 @@ msgid "New timer"
 msgstr "New timer"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:155
+#: src/components/parent/ParentView.tsx:86
 msgid "No timers yet"
 msgstr "No timers yet"
 
