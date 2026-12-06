@@ -32,7 +32,7 @@ const authHeaders = async (): Promise<Record<string, string>> => {
 const getTimers = (account: string): Observable<Timer[]> =>
   from(
     authHeaders().then(headers =>
-      fetch(`/api/timer/${encodeURI(account)}`, {
+      fetch(`/api/timer?id=${encodeURIComponent(account)}`, {
         headers: { accept: "application/json", ...headers }
       })
         .then(checkStatus)
@@ -46,7 +46,7 @@ const syncTimer = (timer: Timer) =>
       const user = auth.currentUser;
       if (!user) throw new Error("not logged in");
       const headers = await authHeaders();
-      const res = await fetch(`/api/timer/${encodeURI(user.uid)}`, {
+      const res = await fetch(`/api/timer?id=${encodeURIComponent(user.uid)}`, {
         method: "PATCH",
         headers: { "content-type": "application/json", ...headers },
         body: JSON.stringify(timer)

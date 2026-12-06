@@ -7,17 +7,16 @@ const frontendDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(frontendDir, "..");
 
 /**
- * Serves the Vercel-style serverless functions in ../api under /api/<func>
- * during `vite dev`, mirroring the /api/:func/:id -> /api/:func?id=:id
- * rewrite from vercel.json, so the app runs fully local on one origin.
+ * Serves the Vercel-style serverless functions in ./api under /api/<func>
+ * during `vite dev`, so the app runs fully local on one origin.
  */
 export function apiFunctions(): Plugin {
   return {
     name: "zeitum-api-functions",
     configureServer(server) {
-      // backend env lives in api/.env; repo-root files (e.g. from
+      // backend env lives in frontend/api/.env; repo-root files (e.g. from
       // `vercel env pull`) act as fallback. Real env vars win over both.
-      for (const dir of [path.join(repoRoot, "api"), repoRoot]) {
+      for (const dir of [path.join(frontendDir, "api"), repoRoot]) {
         const env = loadEnv(server.config.mode, dir, "");
         for (const [key, value] of Object.entries(env)) {
           if (process.env[key] === undefined) process.env[key] = value;
@@ -32,7 +31,7 @@ export function apiFunctions(): Plugin {
 
         try {
           const mod = await server.ssrLoadModule(
-            `/@fs${path.join(repoRoot, "api", func, "index.ts")}`,
+            `/@fs${path.join(frontendDir, "api", func, "index.ts")}`,
           );
           if (typeof mod.default !== "function") {
             throw new Error(`api/${func} has no default export`);

@@ -9,8 +9,7 @@ See [PLAN.md](./PLAN.md) for the implementation plan of the unfinished features 
 
 ## Architecture as built
 
-- Monorepo (yarn workspaces): `api/` (serverless functions on Vercel/Now, `@now/node`) + `frontend/` (React 16 + Ionic + Capacitor PWA).
-- `vercel.json` routes `/api/<func>/<id>` to serverless functions and everything else to the static frontend build; alias `zeitum.de`.
+- Monorepo (yarn workspaces): `frontend/api/` (Vercel serverless functions, `@vercel/node`) + `frontend/` (React + Ionic + Vite PWA). The Vercel project root directory is `frontend`, so zero-config deploys `frontend/api/*` as `/api/*` functions next to the static build; alias `zeitum.de`.
 - Shared domain types in `types.d.ts`:
   - `Timer { id, name, status: 'paused' | 'running' | 'expired', started: ISO timestamp, remainingSecondsSinceLastStart }`
   - `User { name, timers: Timer[] }`, `BackendStatus = 'fine' | 'trouble' | 'dead'`
