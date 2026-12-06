@@ -9,6 +9,7 @@
     "@ionic/core": "^9.0.14",
     "@ionic/react": "^9.0.14",
     "@lingui/react": "^6.0.0",
+    "@vercel/analytics": "^2.0.1",
     "debug": "^4.4.0",
     "firebase": "^13.0.0",
     "html5-qrcode": "^2.3.8",

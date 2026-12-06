@@ -19,6 +19,7 @@ import {
   IonTitle
 } from "@ionic/react";
 import { logOutOutline } from "ionicons/icons";
+import { Analytics } from "@vercel/analytics/react";
 
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { connect } from "react-redux";
@@ -39,6 +40,7 @@ const App = (props: AppProps) => {
   const isChildView = /^\/t\/[^/]+/.test(location.pathname);
   return (
     <IonApp>
+      <Analytics />
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
