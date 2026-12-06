@@ -25,9 +25,11 @@ implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
 Recurring knowledge so it does not have to be re-gathered per session:
 
 - **Routes** (`frontend/src/App.tsx`): `/t/:timerId` → `ChildView` (public, login-free kid
-  page), `*` → `ParentView` when logged in, else `Login`. The `BrowserRouter` wraps the whole
-  `IonApp` (default export is `AppWithRouter`), so header/footer can use
-  `useLocation`/`useNavigate` — the header Logout button is hidden on `/t/...` this way.
+  page; the param is a comma-separated id list, e.g. `/t/id1,id2` — see
+  `components/child/timerIds.ts`), `*` → `ParentView` when logged in, else `Login`. The
+  `BrowserRouter` wraps the whole `IonApp` (default export is `AppWithRouter`), so
+  header/footer can use `useLocation`/`useNavigate` — the header Logout button is hidden on
+  `/t/...` this way.
 - **QR hand-over**: parent `Countdown` card shows a `QRCodeSVG` (from `qrcode.react`) of
   `${window.location.origin}/t/<id>` plus a copy-link button. Scanning uses
   `components/login/QrScanner.tsx` (`html5-qrcode`, lazy-loaded via `React.lazy`;
@@ -35,9 +37,10 @@ Recurring knowledge so it does not have to be re-gathered per session:
   pattern is used in `Login.tsx` and `ChildView.tsx` (`IonHeader` with Close button +
   `IonContent className="ion-padding"` + `React.Suspense`).
 - **Child data flow**: `ChildView` subscribes via
-  `query(collectionGroup(db, "timers"), where("id", "==", timerId))` (`onSnapshot`) and
+  `query(collectionGroup(db, "timers"), where("id", "in", timerIds))` (`onSnapshot`) and
   registers the device for push via `registerChildPush(docRef)` from
-  `components/parent/push.ts`.
+  `components/parent/push.ts`. Scanning another QR code appends the id to the URL
+  (`navigate(/t/<ids>, { replace: true })`), so the URL is the kid's timer-list state.
 - **State**: redux store in `frontend/src/store/`; `ParentView` is a class component using
   `connect`; auth flag is `state.auth.isLoggedIn` (`false | "inprogress" | "failed" | true`).
 - **i18n**: Lingui with explicit `<Trans id="...">`; catalogs live in

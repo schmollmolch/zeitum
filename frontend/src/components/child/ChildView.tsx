@@ -38,59 +38,86 @@ import {
   registerChildPush
 } from "../parent/push";
 import { KidAnimation } from "../common/KidAnimation";
+import { appendTimerId, parseTimerIds } from "./timerIds";
 
 const QrScanner = React.lazy(() => import("../login/QrScanner"));
 
 export const ChildView = () => {
   const { timerId } = useParams<{ timerId: string }>();
+  const timerIds = React.useMemo(() => parseTimerIds(timerId), [timerId]);
   const navigate = useNavigate();
   const [scanning, setScanning] = React.useState(false);
-  const [timer, setTimer] = React.useState<Timer | null | undefined>(
+  const [timers, setTimers] = React.useState<Timer[] | null | undefined>(
     undefined
   );
-  const [secondsLeft, setSecondsLeft] = React.useState(0);
+  const [secondsLeft, setSecondsLeft] = React.useState<Record<string, number>>(
+    {}
+  );
   const [pushStatus, setPushStatus] = React.useState<PushSupportStatus | null>(
     null
   );
-  const timerDocRef = React.useRef<DocumentReference | null>(null);
+  const timerDocRefs = React.useRef<DocumentReference[]>([]);
 
   React.useEffect(() => {
     void checkPushSupport().then(setPushStatus);
   }, []);
 
   React.useEffect(() => {
-    if (!timerId) return;
+    if (timerIds.length === 0) return;
     const q = query(
       collectionGroup(db, "timers"),
-      where("id", "==", timerId)
+      where("id", "in", timerIds)
     );
     const unsubscribe = onSnapshot(q, snap => {
       if (snap.empty) {
-        setTimer(null);
+        setTimers(null);
+        timerDocRefs.current = [];
         return;
       }
-      const docSnap = snap.docs[0];
-      setTimer({ id: docSnap.id, ...(docSnap.data() as Omit<Timer, "id">) });
-      timerDocRef.current = docSnap.ref;
-      void registerChildPush(docSnap.ref).then(() =>
-        checkPushSupport().then(setPushStatus)
+      const docs = snap.docs;
+      setTimers(
+        docs.map(docSnap => ({
+          id: docSnap.id,
+          ...(docSnap.data() as Omit<Timer, "id">)
+        }))
       );
+      timerDocRefs.current = docs.map(docSnap => docSnap.ref);
+      docs.forEach(docSnap => {
+        void registerChildPush(docSnap.ref).then(() =>
+          checkPushSupport().then(setPushStatus)
+        );
+      });
     });
     return () => unsubscribe();
-  }, [timerId]);
+  }, [timerIds]);
 
   React.useEffect(() => {
-    if (!timer) return;
-    const tick = () => setSecondsLeft(getCurrentSecondsLeft(timer));
+    if (!timers) return;
+    const tick = () => {
+      const next: Record<string, number> = {};
+      timers.forEach(t => {
+        next[t.id] = getCurrentSecondsLeft(t);
+      });
+      setSecondsLeft(next);
+    };
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [timer]);
+  }, [timers]);
+
+  const primaryTimer =
+    timers && timers.length > 0
+      ? timers
+          .slice()
+          .sort(
+            (a, b) => getCurrentSecondsLeft(a) - getCurrentSecondsLeft(b)
+          )[0]
+      : null;
 
   let content: React.ReactNode;
-  if (timer === undefined) {
+  if (timers === undefined) {
     content = <IonSpinner name="crescent" />;
-  } else if (timer === null) {
+  } else if (timers === null || timers.length === 0) {
     content = (
       <IonCard>
         <IonCardHeader>
@@ -102,26 +129,47 @@ export const ChildView = () => {
     );
   } else {
     content = (
-      <IonCard>
-        <IonCardHeader>
-          <IonCardSubtitle>{timer.name}</IonCardSubtitle>
-          <IonCardTitle
-            style={
-              secondsLeft <= LOW_TIME_SECONDS
-                ? { color: getCountdownColor(secondsLeft) }
-                : undefined
-            }
-          >
-            {format(secondsLeft)}
-          </IonCardTitle>
-        </IonCardHeader>
-        <IonCardContent className="child-card-content">
-          <KidAnimation status={timer.status} />
-          {timer.status === "expired" && (
-            <IonBadge color="danger">
-              <Trans id="Timer expired!">Timer expired!</Trans>
-            </IonBadge>
-          )}
+      <>
+        {primaryTimer && (
+          <div className="child-animation">
+            <KidAnimation status={primaryTimer.status} />
+          </div>
+        )}
+        {timers.map(timer => {
+          const left = secondsLeft[timer.id] ?? getCurrentSecondsLeft(timer);
+          return (
+            <IonCard key={timer.id}>
+              <IonCardHeader>
+                <IonCardSubtitle>{timer.name}</IonCardSubtitle>
+                <IonCardTitle
+                  style={
+                    left <= LOW_TIME_SECONDS
+                      ? { color: getCountdownColor(left) }
+                      : undefined
+                  }
+                >
+                  {format(left)}
+                </IonCardTitle>
+              </IonCardHeader>
+              <IonCardContent className="child-card-content">
+                {timer.status === "expired" && (
+                  <IonBadge color="danger">
+                    <Trans id="Timer expired!">Timer expired!</Trans>
+                  </IonBadge>
+                )}
+              </IonCardContent>
+            </IonCard>
+          );
+        })}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {content}
+      {timers !== null && timers !== undefined && timers.length > 0 && (
+        <div className="child-status">
           {pushStatus === "not-installed" && (
             <IonBadge color="warning">
               <Trans id="Notifications need the app on the home screen">
@@ -149,24 +197,18 @@ export const ChildView = () => {
             <IonButton
               size="small"
               onClick={() => {
-                if (timerDocRef.current) {
-                  void registerChildPush(timerDocRef.current).then(() =>
+                timerDocRefs.current.forEach(ref => {
+                  void registerChildPush(ref).then(() =>
                     checkPushSupport().then(setPushStatus)
                   );
-                }
+                });
               }}
             >
               <Trans id="Enable notifications">Enable notifications</Trans>
             </IonButton>
           )}
-        </IonCardContent>
-      </IonCard>
-    );
-  }
-
-  return (
-    <>
-      {content}
+        </div>
+      )}
       <div className="child-scan-qr">
         <IonButton fill="outline" onClick={() => setScanning(true)}>
           <Trans id="Scan QR code">Scan QR code</Trans>
@@ -190,7 +232,9 @@ export const ChildView = () => {
             <QrScanner
               onScan={newTimerId => {
                 setScanning(false);
-                navigate(`/t/${newTimerId}`);
+                navigate(`/t/${appendTimerId(timerId, newTimerId)}`, {
+                  replace: true
+                });
               }}
             />
           </React.Suspense>
