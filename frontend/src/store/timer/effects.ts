@@ -8,10 +8,11 @@ import {
   CONTINUE_TIMER,
   EXPIRE_TIMER,
   CREATE_TIMER,
+  DELETE_TIMER,
   CreateTimerAction,
   TimerAction
 } from "./types";
-import { addTimer, buildTimer } from "./actions";
+import { addTimer, timersLoaded } from "./actions";
 import { AuthActionTypes, LOGIN_SUCCEEDED } from "../auth/types";
 import { loginFailed } from "../auth/actions";
 import { RootAction } from "../types";
@@ -87,7 +88,7 @@ const syncEffect = (action$: Observable<RootAction>) =>
 const createTimerEffect = (action$: Observable<RootAction>) =>
   action$.pipe(
     ofType(CREATE_TIMER),
-    map(a => buildTimer((a as CreateTimerAction).name, (a as CreateTimerAction).durationMinutes)),
+    map(a => (a as CreateTimerAction).timer),
     flatMap(timer =>
       from(
         (async () => {
@@ -111,12 +112,41 @@ const createTimerEffect = (action$: Observable<RootAction>) =>
     })
   );
 
+const deleteTimerEffect = (action$: Observable<RootAction>) =>
+  action$.pipe(
+    ofType(DELETE_TIMER),
+    map(a => (a as TimerAction).timer),
+    flatMap(timer =>
+      from(
+        (async () => {
+          const user = auth.currentUser;
+          if (!user) throw new Error("not logged in");
+          const headers = await authHeaders();
+          const res = await fetch(
+            `/api/timer?id=${encodeURIComponent(user.uid)}`,
+            {
+              method: "DELETE",
+              headers: { "content-type": "application/json", ...headers },
+              body: JSON.stringify(timer)
+            }
+          );
+          return checkStatus(res);
+        })()
+      )
+    ),
+    ignoreElements(),
+    catchError(err => {
+      console.error(err.message);
+      return of();
+    })
+  );
+
 const loadAfterLogin = (action$: Observable<RootAction>) =>
   action$.pipe(
     ofType(LOGIN_SUCCEEDED),
     map(() => auth.currentUser?.uid || ""),
     flatMap(getTimers),
-    flatMap(timers => from(timers.map(addTimer))),
+    flatMap(timers => from([...timers.map(addTimer), timersLoaded()])),
     catchError(err => {
       console.error(err.message);
       return of(loginFailed(err));
@@ -126,5 +156,6 @@ const loadAfterLogin = (action$: Observable<RootAction>) =>
 export const timerEffects = combineEpics(
   syncEffect,
   loadAfterLogin,
-  createTimerEffect
+  createTimerEffect,
+  deleteTimerEffect
 );

@@ -1,0 +1,77 @@
+# AGENTS.md — zeitum!
+
+Agent guide for this repo (Vibe reads this file like other tools read CLAUDE.md).
+See [CONTEXT.md](./CONTEXT.md) for what the app is, [PLAN.md](./PLAN.md) for per-feature
+implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
+
+## Stack & commands
+
+- Yarn 4 workspaces monorepo: `frontend/` (React 19 + Ionic 9 + Vite 8 PWA, redux-observable)
+  and `frontend/api/` (Vercel serverless functions, firebase-admin).
+- Vercel project `zeitum` (team `christian-schejas-projects`): **Root Directory `frontend`,
+  framework `vite`, build/output auto** — zero-config deploys `frontend/api/*` as `/api/*`
+  functions next to the static build. Do NOT add `outputDirectory`/`buildCommand` overrides;
+  they switch the project to static-only mode and silently drop the API functions.
+- API is called as `/api/timer?id=<uid>` (query param), never `/api/timer/<uid>`.
+- `jose` is pinned to 5.x in root `package.json` `resolutions` — jose 6 is ESM-only and
+  crashes the node lambda (`ERR_REQUIRE_ESM` via firebase-admin → jwks-rsa).
+- Checks: `yarn install --immutable`, `yarn workspace @zeitum/api tsc -p tsconfig.json --noEmit`,
+  `yarn workspace @zeitum/app tsc -p tsconfig.json --noEmit` (+ `tsconfig.sw.json`),
+  `yarn workspace @zeitum/app test`, `yarn build`.
+
+## Working process (maintainer rule)
+
+- Every new feature or complex change is **planned first** (in [PLAN.md](./PLAN.md)) before
+  any code is written.
+- All **uncertainties and decisions are settled in a Q&A session with the maintainer** before
+  implementation starts — ask, don't guess.
+
+## Decisions taken with the maintainer
+
+- **Staging branch for previews** (2026-12-06): **feature PRs are opened with base `staging`**
+  (maintainer decision) and tested on the single Vercel branch alias
+  `zeitum-git-staging-christian-schejas-projects.vercel.app` — the only preview host
+  that must be in Firebase Authentication → Authorized domains. Only after review + green
+  checks + a working staging preview is `staging` merged into `main` (production, zeitum.de).
+  The agent may auto-push to `staging` when there is something for the maintainer to review.
+  This avoids adding a new Firebase authorized domain per feature branch.
+- Firebase Auth on any preview additionally needs the preview env vars to target `preview`
+  (they do: all `VITE_FIREBASE_*`/`FIREBASE_*`/`CRON_SECRET` are `production` + `preview`).
+- Login providers: Firebase **Google** only (#3). "Daily budget" = one-time initial duration
+  (#4). Hand-over via QR code + copyable link only, no email (#5). (Feature-level details
+  live in PLAN.md, not here.)
+
+## Operational notes (learned 2026-12-06)
+
+- **FCM push registration must use the app's own service worker**
+  (`navigator.serviceWorker.ready` passed as `serviceWorkerRegistration` to `getToken` in
+  `frontend/src/components/parent/push.ts`). Without it FCM fetches `/firebase-messaging-sw.js`,
+  the SPA fallback serves `index.html` as `text/html`, and registration fails with
+  `messaging/failed-service-worker-registration`.
+- **Verify a preview by probing it**: `/` → 200 built SPA (hashed `/assets/*.js`),
+  `/api/status` → 200 JSON, `/api/timer?id=x` → 401 (function alive; HTML/404 means the
+  functions did not deploy). Preview URLs are behind Vercel SSO
+  (`all_except_custom_domains`), so probe via the authenticated connector share link, not a
+  plain browser fetch while logged in.
+- **Function runtime logs** (`get_runtime_logs`, source `function`): hobby plan retains only
+  ~1 h — query `since: "30m"`. `ERR_REQUIRE_ESM` at startup means an ESM-only dep in the
+  lambda (see the jose pin above).
+- **Local dev serves the API too**: `frontend/vite.api-plugin.ts` loads `frontend/api/*`
+  under `/api/*` during `vite dev`, so `yarn workspace @zeitum/app dev` is fully self-contained.
+- **Merging PRs happens in the GitHub UI** — mutating GitHub API calls (`gh pr merge`,
+  `gh api PUT .../merge`) are blocked for the agent token; PRs stay green and mergeable.
+- Expiry cron: `.github/workflows/expire.yml` calls `https://zeitum.de/api/expire` with
+  header `x-cron-secret`.
+- `zeitum-devops-agent` (Mistral managed agent) exists for Vercel deployment triage.
+
+## Deploy targets
+
+- `main` → production https://zeitum.de
+- `staging` → https://zeitum-git-staging-christian-schejas-projects.vercel.app
+- Vercel hobby plan rate-limits deployments (~24 h cool-down on `api-deployments-free-per-day`
+  and git-push `build-rate-limit`) — space out deployment attempts.
+- **Only `main` and `staging` are built on Vercel** (project setting *Ignored Build Step*:
+  `if [ "$VERCEL_GIT_COMMIT_REF" = "main" ] || [ "$VERCEL_GIT_COMMIT_REF" = "staging" ]; then exit 1; else exit 0; fi`
+  — exit 0 cancels the build, so no quota is spent). Consequence: feature-branch pushes/PRs
+  get no preview; the preview happens on the `staging` branch alias after merging, per the
+  workflow above.

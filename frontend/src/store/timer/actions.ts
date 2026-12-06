@@ -5,7 +5,9 @@ import {
   TimerActionTypes,
   ADD_TIMER,
   EXPIRE_TIMER,
-  CREATE_TIMER
+  CREATE_TIMER,
+  DELETE_TIMER,
+  TIMERS_LOADED
 } from "./types";
 
 export function buildTimer(name: string, durationMinutes: number): Timer {
@@ -24,8 +26,20 @@ export function createTimer(
 ): TimerActionTypes {
   return {
     type: CREATE_TIMER,
-    name,
-    durationMinutes
+    timer: buildTimer(name, durationMinutes)
+  };
+}
+
+export function deleteTimer(timer: Timer): TimerActionTypes {
+  return {
+    type: DELETE_TIMER,
+    timer: timer
+  };
+}
+
+export function timersLoaded(): TimerActionTypes {
+  return {
+    type: TIMERS_LOADED
   };
 }
 

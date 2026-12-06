@@ -37,6 +37,30 @@ const registerToken = async (
   }
 };
 
+export type PushSupportStatus =
+  | "ok"
+  | "unsupported"
+  | "not-installed"
+  | "permission-denied"
+  | "permission-default";
+
+const isIos = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+const isStandalone = () =>
+  window.matchMedia("(display-mode: standalone)").matches ||
+  (navigator as unknown as { standalone?: boolean }).standalone === true;
+
+export const checkPushSupport = async (): Promise<PushSupportStatus> => {
+  const messaging = await getMessagingIfSupported();
+  if (!messaging || !("Notification" in window)) return "unsupported";
+  if (isIos() && !isStandalone()) return "not-installed";
+  if (Notification.permission === "denied") return "permission-denied";
+  if (Notification.permission !== "granted") return "permission-default";
+  return "ok";
+};
+
 export const registerChildPush = async (timerDocRef: DocumentReference) => {
   try {
     await registerToken(

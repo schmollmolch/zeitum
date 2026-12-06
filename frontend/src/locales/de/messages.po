@@ -14,7 +14,22 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:106
+#: src/components/parent/ParentView.tsx:136
+msgid "Really delete this timer?"
+msgstr "Diesen Timer wirklich löschen?"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:139
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. js-lingui-explicit-id
+#: src/components/child/ChildView.tsx:104
+msgid "Notifications need the app on the home screen"
+msgstr "Füge zeitum zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm) und öffne den Timer-Link erneut, um benachrichtigt zu werden."
+
+#. js-lingui-explicit-id
+#: src/components/login/Login.tsx:66
 msgid "Close"
 msgstr "Schließen"
 
@@ -28,12 +43,12 @@ msgstr ""
 #~ msgstr "Weiter..."
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:122
+#: src/components/parent/ParentView.tsx:111
 msgid "Copied!"
 msgstr "Kopiert!"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:124
+#: src/components/parent/ParentView.tsx:113
 msgid "Copy link"
 msgstr "Link kopieren"
 
@@ -43,17 +58,34 @@ msgid "Create timer"
 msgstr "Timer erstellen"
 
 #. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:126
+#: src/components/parent/ParentView.tsx:143
+msgid "Delete"
+msgstr "Löschen"
+
+#. js-lingui-explicit-id
 #: src/components/parent/CreateTimerForm.tsx:67
 msgid "Duration (minutes)"
 msgstr "Dauer (Minuten)"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:82
+#: src/components/child/ChildView.tsx:136
+msgid "Enable notifications"
+msgstr "Benachrichtigungen aktivieren"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:95
 msgid "Hand over"
 msgstr "Übergeben"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:32
+#. placeholder {0}: this.props.userName
+#: src/components/parent/ParentView.tsx:71
+msgid "Hello {name}"
+msgstr "Hallo {name}"
+
+#. js-lingui-explicit-id
+#: src/components/login/Login.tsx:44
 msgid "Hello Stranger"
 msgstr ""
 
@@ -62,7 +94,7 @@ msgstr ""
 #~ msgstr "Hallo Fremdling"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:38
+#: src/components/login/Login.tsx:50
 msgid "Login Failed"
 msgstr ""
 
@@ -71,7 +103,7 @@ msgstr ""
 #~ msgstr "Anmelden geht grad nicht"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:42
+#: src/components/login/Login.tsx:54
 msgid "Login with Google"
 msgstr ""
 
@@ -80,7 +112,7 @@ msgstr ""
 #~ msgstr "Mit Google anmelden"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:88
+#: src/components/parent/ParentView.tsx:164
 msgid "Logout"
 msgstr ""
 
@@ -99,6 +131,21 @@ msgid "New timer"
 msgstr "Neuer Timer"
 
 #. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:155
+msgid "No timers yet"
+msgstr "Noch keine Timer"
+
+#. js-lingui-explicit-id
+#: src/components/child/ChildView.tsx:112
+msgid "Notifications are blocked"
+msgstr "Benachrichtigungen sind blockiert. Bitte erlaube sie in den Browser-Einstellungen."
+
+#. js-lingui-explicit-id
+#: src/components/child/ChildView.tsx:120
+msgid "Notifications not supported here"
+msgstr "Benachrichtigungen werden in diesem Browser nicht unterstützt."
+
+#. js-lingui-explicit-id
 #: src/components/countdown/CountdownRunningState.tsx:39
 msgid "Pause"
 msgstr ""
@@ -108,7 +155,13 @@ msgstr ""
 #~ msgstr "Pause"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:82
+#: src/components/login/Login.tsx:58
+#: src/components/login/Login.tsx:70
+msgid "Scan QR code"
+msgstr "QR-Code scannen"
+
+#. js-lingui-explicit-id
+#: src/components/child/ChildView.tsx:99
 #: src/components/countdown/CountdownRunningState.tsx:45
 msgid "Timer expired!"
 msgstr ""
@@ -118,6 +171,6 @@ msgstr ""
 #~ msgstr "Zeit ist um. Bis bald!"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:66
+#: src/components/child/ChildView.tsx:83
 msgid "Timer not found"
 msgstr "Timer nicht gefunden"

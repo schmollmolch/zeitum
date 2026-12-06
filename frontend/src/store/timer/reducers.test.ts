@@ -5,7 +5,9 @@ import {
   continueTimer,
   expireTimer,
   addTimer,
-  createTimer
+  createTimer,
+  deleteTimer,
+  timersLoaded
 } from "./actions";
 import { Timer } from "../../../../types";
 
@@ -61,4 +63,23 @@ it("add is an upsert: re-adding the same id does not duplicate", () => {
   );
   expect(state.timers).toHaveLength(1);
   expect(state.timers[0].name).toBe("renamed");
+});
+
+it("create + re-add of the same timer does not duplicate", () => {
+  const action = createTimer("Breakfast", 30);
+  const state = timerReducer(
+    timerReducer(undefined, action),
+    addTimer((action as { timer: Timer }).timer)
+  );
+  expect(state.timers).toHaveLength(1);
+});
+
+it("delete removes the timer", () => {
+  const state = timerReducer(stateWith(baseTimer), deleteTimer(baseTimer));
+  expect(state.timers).toHaveLength(0);
+});
+
+it("timersLoaded sets the loaded flag", () => {
+  const state = timerReducer(undefined, timersLoaded());
+  expect(state.timersLoaded).toBe(true);
 });
