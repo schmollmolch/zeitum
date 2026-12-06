@@ -4647,9 +4647,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@zeitum/api@workspace:api":
+"@zeitum/api@workspace:frontend/api":
   version: 0.0.0-use.local
-  resolution: "@zeitum/api@workspace:api"
+  resolution: "@zeitum/api@workspace:frontend/api"
   dependencies:
     "@types/node": "npm:^26.6.11"
     "@vercel/node": "npm:^34.0.0"

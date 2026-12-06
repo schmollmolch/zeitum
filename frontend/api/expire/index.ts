@@ -1,7 +1,7 @@
 import { VercelRequest, VercelResponse } from "@vercel/node";
 import { getMessaging } from "firebase-admin/messaging";
 import { db } from "../firebase-admin";
-import { Timer } from "../../types";
+import { Timer } from "../../../types";
 
 export default async function (req: VercelRequest, res: VercelResponse) {
   if (req.headers["x-cron-secret"] !== process.env.CRON_SECRET) {

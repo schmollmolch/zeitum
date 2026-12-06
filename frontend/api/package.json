@@ -6,7 +6,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/schmollmolch/zeitum",
-    "directory": "api"
+    "directory": "frontend/api"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1"
