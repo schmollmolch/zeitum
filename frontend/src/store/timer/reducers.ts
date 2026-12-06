@@ -10,17 +10,9 @@ import {
   TIMERS_LOADED
 } from "./types";
 const initialState: TimerState = {
-  name: "Heather",
+  name: "",
   timersLoaded: false,
-  timers: [
-    // {
-    //     id: '1',
-    //     name: 'John playing Splatoon',
-    //     remainingSecondsSinceLastStart: 3600,
-    //     started: new Date().toISOString(),
-    //     status: 'paused'
-    // }
-  ]
+  timers: []
 };
 
 export function timerReducer(

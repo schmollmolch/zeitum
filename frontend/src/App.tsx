@@ -8,24 +8,30 @@ import logo from "./logo.svg";
 
 import {
   IonApp,
+  IonButton,
   IonContent,
   IonFooter,
   IonHeader,
+  IonIcon,
   IonToolbar,
   IonBackButton,
   IonButtons,
   IonTitle
 } from "@ionic/react";
+import { logOutOutline } from "ionicons/icons";
 
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { connect } from "react-redux";
 import { AppState } from "./store";
+import { logout } from "./store/auth/actions";
+import { i18n } from "./i18n";
 import { ParentView } from "./components/parent";
 import { ChildView } from "./components/child";
 import { Login } from "./components/login";
 
 interface AppProps {
   loggedIn: boolean;
+  logout: typeof logout;
 }
 
 const App = (props: AppProps) => {
@@ -40,6 +46,16 @@ const App = (props: AppProps) => {
             <img src={logo} className="zeitum-logo" alt="logo" />
             zeitum
           </IonTitle>
+          {props.loggedIn && (
+            <IonButtons slot="end">
+              <IonButton
+                aria-label={i18n._("Logout")}
+                onClick={() => props.logout()}
+              >
+                <IonIcon slot="icon-only" icon={logOutOutline} />
+              </IonButton>
+            </IonButtons>
+          )}
         </IonToolbar>
       </IonHeader>
 
@@ -70,4 +86,4 @@ const mapStateToProps = (state: AppState) => ({
   loggedIn: state.auth.isLoggedIn === true
 });
 
-export default connect(mapStateToProps)(App);
+export default connect(mapStateToProps, { logout })(App);
