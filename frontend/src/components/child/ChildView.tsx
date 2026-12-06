@@ -47,7 +47,7 @@ export const ChildView = () => {
     if (!timerId) return;
     const q = query(
       collectionGroup(db, "timers"),
-      where(documentId(), "==", timerId)
+      where(documentId(), "==", `timers/${timerId}`)
     );
     const unsubscribe = onSnapshot(q, snap => {
       if (snap.empty) {
