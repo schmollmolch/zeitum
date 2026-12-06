@@ -15,9 +15,39 @@ implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
 - API is called as `/api/timer?id=<uid>` (query param), never `/api/timer/<uid>`.
 - `jose` is pinned to 5.x in root `package.json` `resolutions` — jose 6 is ESM-only and
   crashes the node lambda (`ERR_REQUIRE_ESM` via firebase-admin → jwks-rsa).
-- Checks: `yarn install --immutable`, `yarn workspace @zeitum/api tsc -p tsconfig.json --noEmit`,
+- Checks: `yarn install --immutable` (a fresh sandbox has no `node_modules` state file —
+  install first), `yarn workspace @zeitum/api tsc -p tsconfig.json --noEmit`,
   `yarn workspace @zeitum/app tsc -p tsconfig.json --noEmit` (+ `tsconfig.sw.json`),
   `yarn workspace @zeitum/app test`, `yarn build`.
+
+## Codebase map (frontend)
+
+Recurring knowledge so it does not have to be re-gathered per session:
+
+- **Routes** (`frontend/src/App.tsx`): `/t/:timerId` → `ChildView` (public, login-free kid
+  page), `*` → `ParentView` when logged in, else `Login`. The `BrowserRouter` wraps the whole
+  `IonApp` (default export is `AppWithRouter`), so header/footer can use
+  `useLocation`/`useNavigate` — the header Logout button is hidden on `/t/...` this way.
+- **QR hand-over**: parent `Countdown` card shows a `QRCodeSVG` (from `qrcode.react`) of
+  `${window.location.origin}/t/<id>` plus a copy-link button. Scanning uses
+  `components/login/QrScanner.tsx` (`html5-qrcode`, lazy-loaded via `React.lazy`;
+  `extractTimerId` accepts `/t/<id>` URLs or a bare id) inside an `IonModal` — the same modal
+  pattern is used in `Login.tsx` and `ChildView.tsx` (`IonHeader` with Close button +
+  `IonContent className="ion-padding"` + `React.Suspense`).
+- **Child data flow**: `ChildView` subscribes via
+  `query(collectionGroup(db, "timers"), where("id", "==", timerId))` (`onSnapshot`) and
+  registers the device for push via `registerChildPush(docRef)` from
+  `components/parent/push.ts`.
+- **State**: redux store in `frontend/src/store/`; `ParentView` is a class component using
+  `connect`; auth flag is `state.auth.isLoggedIn` (`false | "inprogress" | "failed" | true`).
+- **i18n**: Lingui with explicit `<Trans id="...">`; catalogs live in
+  `frontend/src/locales/{en,de}/messages.po` with compiled `messages.js`. After adding new
+  message ids run `yarn workspace @zeitum/app extract` then `yarn workspace @zeitum/app
+  compile`; reusing an existing msgid needs no catalog change.
+- **Styling**: global rules in `frontend/src/App.css`; components may carry their own CSS
+  next to the component (e.g. `components/common/KidAnimation.css`).
+- **Tests**: vitest (`yarn workspace @zeitum/app test`); `App.test.tsx` mocks `./firebase` and
+  `firebase/auth` and renders the default-exported `App` (router included) in jsdom.
 
 ## Working process (maintainer rule)
 

@@ -20,7 +20,7 @@ import {
 } from "@ionic/react";
 import { logOutOutline } from "ionicons/icons";
 
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { connect } from "react-redux";
 import { AppState } from "./store";
 import { logout } from "./store/auth/actions";
@@ -35,6 +35,8 @@ interface AppProps {
 }
 
 const App = (props: AppProps) => {
+  const location = useLocation();
+  const isChildView = /^\/t\/[^/]+/.test(location.pathname);
   return (
     <IonApp>
       <IonHeader>
@@ -46,7 +48,7 @@ const App = (props: AppProps) => {
             <img src={logo} className="zeitum-logo" alt="logo" />
             zeitum
           </IonTitle>
-          {props.loggedIn && (
+          {props.loggedIn && !isChildView && (
             <IonButtons slot="end">
               <IonButton
                 aria-label={i18n._("Logout")}
@@ -60,15 +62,13 @@ const App = (props: AppProps) => {
       </IonHeader>
 
       <IonContent>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/t/:timerId" element={<ChildView />} />
-            <Route
-              path="*"
-              element={props.loggedIn ? <ParentView /> : <Login />}
-            />
-          </Routes>
-        </BrowserRouter>
+        <Routes>
+          <Route path="/t/:timerId" element={<ChildView />} />
+          <Route
+            path="*"
+            element={props.loggedIn ? <ParentView /> : <Login />}
+          />
+        </Routes>
       </IonContent>
 
       <IonFooter>
@@ -86,4 +86,12 @@ const mapStateToProps = (state: AppState) => ({
   loggedIn: state.auth.isLoggedIn === true
 });
 
-export default connect(mapStateToProps, { logout })(App);
+const ConnectedApp = connect(mapStateToProps, { logout })(App);
+
+const AppWithRouter = () => (
+  <BrowserRouter>
+    <ConnectedApp />
+  </BrowserRouter>
+);
+
+export default AppWithRouter;
