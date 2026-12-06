@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => {
   const state = {
     stopSettled: false,
     calls: [] as string[],
+    clearedRegions: [] as string[],
     successCb: null as ((decoded: string) => void) | null
   };
   return {
@@ -21,17 +22,22 @@ const mocks = vi.hoisted(() => {
           }, 0)
         )
     ),
-    clear: vi.fn(() => {
+    clear: vi.fn((region: string) => {
       if (!state.stopSettled) {
         throw "Cannot clear while scan is ongoing, close it first.";
       }
-      state.calls.push("clear");
+      state.calls.push(`clear:${region}`);
+      state.clearedRegions.push(region);
     })
   };
 });
 
 vi.mock("html5-qrcode", () => ({
   Html5Qrcode: class {
+    elementId: string;
+    constructor(elementId: string) {
+      this.elementId = elementId;
+    }
     start(
       _constraints: unknown,
       _config: unknown,
@@ -45,7 +51,7 @@ vi.mock("html5-qrcode", () => ({
       return mocks.stop();
     }
     clear() {
-      mocks.clear();
+      mocks.clear(this.elementId);
     }
   }
 }));
@@ -60,7 +66,11 @@ it("awaits stop before clear on unmount", async () => {
     unmount();
     await new Promise(r => setTimeout(r, 20));
   });
-  expect(mocks.state.calls).toEqual(["stop-called", "stop-resolved", "clear"]);
+  expect(mocks.state.calls).toEqual([
+    "stop-called",
+    "stop-resolved",
+    expect.stringMatching(/^clear:/)
+  ]);
 });
 
 it("reports a scanned timer id only once", async () => {
@@ -80,4 +90,26 @@ it("extractTimerId parses timer urls and bare ids", () => {
   expect(extractTimerId("abc-123")).toBe("abc-123");
   expect(extractTimerId("https://zeitum.de/other")).toBeNull();
   expect(extractTimerId("not a timer")).toBeNull();
+});
+
+it("uses a fresh scanner region per mount so a reopened popup works", async () => {
+  const first = render(<QrScanner onScan={() => {}} />);
+  const firstRegion = first.container.querySelector("div")!.id;
+  expect(firstRegion).toMatch(/^qr-scanner-region-/);
+  await act(async () => {
+    first.unmount();
+    await new Promise(r => setTimeout(r, 20));
+  });
+  const second = render(<QrScanner onScan={() => {}} />);
+  const secondRegion = second.container.querySelector("div")!.id;
+  expect(secondRegion).toMatch(/^qr-scanner-region-/);
+  expect(secondRegion).not.toBe(firstRegion);
+  await act(async () => {
+    second.unmount();
+    await new Promise(r => setTimeout(r, 20));
+  });
+  expect(mocks.state.clearedRegions.slice(-2)).toEqual([
+    firstRegion,
+    secondRegion
+  ]);
 });

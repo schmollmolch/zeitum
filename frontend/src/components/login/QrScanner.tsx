@@ -17,8 +17,9 @@ interface QrScannerProps {
 }
 
 export const QrScanner = (props: QrScannerProps) => {
+  const regionId = `qr-scanner-region-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   React.useEffect(() => {
-    const scanner = new Html5Qrcode("qr-scanner-region");
+    const scanner = new Html5Qrcode(regionId);
     let done = false;
     scanner
       .start(
@@ -49,9 +50,9 @@ export const QrScanner = (props: QrScannerProps) => {
         }
       })();
     };
-  }, []);
+  }, [regionId]);
 
-  return <div id="qr-scanner-region" />;
+  return <div id={regionId} />;
 };
 
 export default QrScanner;
