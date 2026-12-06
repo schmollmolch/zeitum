@@ -19,6 +19,13 @@ implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
   `yarn workspace @zeitum/app tsc -p tsconfig.json --noEmit` (+ `tsconfig.sw.json`),
   `yarn workspace @zeitum/app test`, `yarn build`.
 
+## Working process (maintainer rule)
+
+- Every new feature or complex change is **planned first** (in [PLAN.md](./PLAN.md)) before
+  any code is written.
+- All **uncertainties and decisions are settled in a Q&A session with the maintainer** before
+  implementation starts — ask, don't guess.
+
 ## Decisions taken with the maintainer
 
 - **Staging branch for previews** (2026-12-06): **feature PRs are opened with base `staging`**
