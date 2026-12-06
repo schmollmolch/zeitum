@@ -51,5 +51,16 @@ export default async function (req: VercelRequest, res: VercelResponse) {
     return;
   }
 
+  if (req.method === "DELETE") {
+    const timer = req.body as Timer;
+    if (!timer || !timer.id) {
+      res.status(400).send("Bad Request");
+      return;
+    }
+    await timersRef.doc(timer.id).delete();
+    res.status(200).json({ deleted: timer.id });
+    return;
+  }
+
   res.status(405).send("Method Not Allowed");
 }

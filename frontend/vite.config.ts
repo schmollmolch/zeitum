@@ -6,6 +6,9 @@ import { VitePWA } from "vite-plugin-pwa";
 import { apiFunctions } from "./vite.api-plugin.ts";
 
 const commitHash = (() => {
+  if (process.env.VERCEL_GIT_COMMIT_SHA) {
+    return process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7);
+  }
   try {
     return execSync("git rev-parse --short HEAD").toString().trim();
   } catch {

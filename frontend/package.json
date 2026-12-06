@@ -11,6 +11,7 @@
     "@lingui/react": "^6.0.0",
     "debug": "^4.4.0",
     "firebase": "^13.0.0",
+    "html5-qrcode": "^2.3.8",
     "ionicons": "^8.0.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
