@@ -74,6 +74,11 @@
   align-items: center;
 }
 
+.timer-qr .kid-animation {
+  max-width: 128px;
+  margin-bottom: 8px;
+}
+
 .no-timers {
   margin: 0 16px;
   color: var(--ion-color-medium);

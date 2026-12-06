@@ -26,7 +26,6 @@ import {
   PushSupportStatus,
   registerChildPush
 } from "../parent/push";
-import { KidAnimation } from "./KidAnimation";
 
 export const ChildView = () => {
   const { timerId } = useParams<{ timerId: string }>();
@@ -94,7 +93,6 @@ export const ChildView = () => {
         <IonCardTitle>{format(secondsLeft)}</IonCardTitle>
       </IonCardHeader>
       <IonCardContent>
-        <KidAnimation status={timer.status} />
         {timer.status === "expired" && (
           <IonBadge color="danger">
             <Trans id="Timer expired!">Timer expired!</Trans>
