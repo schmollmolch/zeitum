@@ -36,8 +36,18 @@ export const QrScanner = (props: QrScannerProps) => {
       .catch(err => Log.error(`qr scanner failed: ${err}`, "QrScanner"));
     return () => {
       done = true;
-      void Promise.resolve(scanner.stop()).catch(() => {});
-      void Promise.resolve(scanner.clear()).catch(() => {});
+      void (async () => {
+        try {
+          await scanner.stop();
+        } catch {
+          // scanner never started or was already stopped
+        }
+        try {
+          scanner.clear();
+        } catch {
+          // already cleared
+        }
+      })();
     };
   }, []);
 
