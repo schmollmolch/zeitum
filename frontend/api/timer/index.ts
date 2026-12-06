@@ -1,7 +1,7 @@
 import { VercelRequest, VercelResponse } from "@vercel/node";
 import { getAuth } from "firebase-admin/auth";
 import { db } from "../firebase-admin";
-import { Timer } from "../../types";
+import { Timer } from "../../../types";
 
 async function verifyUser(req: VercelRequest, res: VercelResponse) {
   const header = req.headers.authorization;
