@@ -21,19 +21,21 @@ implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
 
 ## Working process (maintainer rule)
 
-- Every new feature or complex change is **planned first** (in [PLAN.md](./PLAN.md)) before
-  any code is written.
+- **Bugfixes are pushed directly to `staging`** — no feature branch, no PR.
+- Only **new complex features that require planning** go to a dedicated feature branch:
+  **planned first** (in [PLAN.md](./PLAN.md)) before any code is written, then opened as a
+  PR with base `staging`.
 - All **uncertainties and decisions are settled in a Q&A session with the maintainer** before
   implementation starts — ask, don't guess.
 
 ## Decisions taken with the maintainer
 
-- **Staging branch for previews** (2026-12-06): **feature PRs are opened with base `staging`**
-  (maintainer decision) and tested on the single Vercel branch alias
+- **Staging branch for previews** (2026-12-06, updated 2026-12-06): **bugfixes are pushed
+  directly to `staging`**; only planned complex features use a dedicated feature branch with
+  a PR based on `staging`. Everything is tested on the single Vercel branch alias
   `zeitum-git-staging-christian-schejas-projects.vercel.app` — the only preview host
   that must be in Firebase Authentication → Authorized domains. Only after review + green
   checks + a working staging preview is `staging` merged into `main` (production, zeitum.de).
-  The agent may auto-push to `staging` when there is something for the maintainer to review.
   This avoids adding a new Firebase authorized domain per feature branch.
 - Firebase Auth on any preview additionally needs the preview env vars to target `preview`
   (they do: all `VITE_FIREBASE_*`/`FIREBASE_*`/`CRON_SECRET` are `production` + `preview`).
