@@ -23,7 +23,7 @@ implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
 
 - **Staging branch for previews** (2026-12-06): **feature PRs are opened with base `staging`**
   (maintainer decision) and tested on the single Vercel branch alias
-  `zeitum-git-staging-10e611-christian-schejas-projects.vercel.app` — the only preview host
+  `zeitum-git-staging-christian-schejas-projects.vercel.app` — the only preview host
   that must be in Firebase Authentication → Authorized domains. Only after review + green
   checks + a working staging preview is `staging` merged into `main` (production, zeitum.de).
   The agent may auto-push to `staging` when there is something for the maintainer to review.
@@ -60,7 +60,7 @@ implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
 ## Deploy targets
 
 - `main` → production https://zeitum.de
-- `staging` → https://zeitum-git-staging-10e611-christian-schejas-projects.vercel.app
+- `staging` → https://zeitum-git-staging-christian-schejas-projects.vercel.app
 - Vercel hobby plan rate-limits deployments (~24 h cool-down on `api-deployments-free-per-day`
   and git-push `build-rate-limit`) — space out deployment attempts.
 - **Only `main` and `staging` are built on Vercel** (project setting *Ignored Build Step*:
