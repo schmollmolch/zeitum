@@ -4676,6 +4676,7 @@ __metadata:
     "@vitejs/plugin-react": "npm:^6.3.1"
     debug: "npm:^4.4.0"
     firebase: "npm:^13.0.0"
+    html5-qrcode: "npm:^2.3.8"
     ionicons: "npm:^8.0.0"
     jsdom: "npm:^31.0.1"
     qrcode.react: "npm:^4.2.0"
@@ -6856,6 +6857,13 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/57b3ea22f851fbd9a6a5772550981d4608053f018afbadf8a31484c90a1f333f8f5d0f371ccce0b3d396dc46095b1b67ba417ee6c4747135858222f7e7b34d53
+  languageName: node
+  linkType: hard
+
+"html5-qrcode@npm:^2.3.8":
+  version: 2.3.8
+  resolution: "html5-qrcode@npm:2.3.8"
+  checksum: 10c0/3d7d0b3687e41a6fc0a06345f67e89ad3c7c00a3d0d8846d6fd31985e1ed2ac1c310e625f0b650dbc689f6b83469e3378417e7431ae5a9194178f1172bf6a93a
   languageName: node
   linkType: hard
 

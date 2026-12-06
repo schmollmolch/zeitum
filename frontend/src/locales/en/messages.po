@@ -18,6 +18,7 @@ msgstr ""
 #~ msgstr "{0}"
 
 #. js-lingui-explicit-id
+#: src/components/login/Login.tsx:65
 #: src/components/parent/ParentView.tsx:106
 msgid "Close"
 msgstr "Close"
@@ -57,7 +58,7 @@ msgid "Hand over"
 msgstr "Hand over"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:32
+#: src/components/login/Login.tsx:43
 msgid "Hello Stranger"
 msgstr "Hello Stranger"
 
@@ -70,7 +71,7 @@ msgstr "Hello Stranger"
 #~ msgstr "Login"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:38
+#: src/components/login/Login.tsx:49
 msgid "Login Failed"
 msgstr "Login Failed"
 
@@ -79,7 +80,7 @@ msgstr "Login Failed"
 #~ msgstr "Login Failed"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:42
+#: src/components/login/Login.tsx:53
 msgid "Login with Google"
 msgstr "Login with Google"
 
@@ -106,6 +107,12 @@ msgstr "Pause"
 #: src/components/countdown/CountdownRunningState.tsx:20
 #~ msgid "Pause"
 #~ msgstr "Pause"
+
+#. js-lingui-explicit-id
+#: src/components/login/Login.tsx:57
+#: src/components/login/Login.tsx:69
+msgid "Scan QR code"
+msgstr "Scan QR code"
 
 #. js-lingui-explicit-id
 #: src/components/child/ChildView.tsx:82
