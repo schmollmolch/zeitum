@@ -1,19 +1,24 @@
 import React from "react";
 import {
+  IonButton,
   IonCard,
   IonCardHeader,
   IonCardTitle,
-  IonCardSubtitle,
-  IonCardContent
+  IonCardContent,
+  IonIcon
 } from "@ionic/react";
+import { QRCodeSVG } from "qrcode.react";
+import { checkmarkOutline, linkOutline, trashOutline } from "ionicons/icons";
 import { Timer } from "../../../../types";
 import { CountdownRunningState } from "./CountdownRunningState";
+import { i18n } from "../../i18n";
 
 interface Props {
   timer: Timer;
   pauseTimer: () => void;
   continueTimer: () => void;
   expireTimer: () => void;
+  onDelete: () => void;
 }
 
 export const format = (totalSeconds: number): string => {
@@ -35,6 +40,15 @@ export const Countdown = (props: Props) => {
   const [state, setState] = React.useState({
     current_seconds_left: getCurrentSecondsLeft(props.timer)
   });
+  const [linkCopied, setLinkCopied] = React.useState(false);
+
+  const link = `https://zeitum.de/t/${props.timer.id}`;
+
+  const copyLink = () => {
+    void navigator.clipboard.writeText(link);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
+  };
 
   React.useEffect(() => {
     if (props.timer.status !== "running") return;
@@ -48,16 +62,47 @@ export const Countdown = (props: Props) => {
 
   return (
     <IonCard>
-      <IonCardHeader>
-        <IonCardSubtitle>{props.timer.name}</IonCardSubtitle>
-        <IonCardTitle>{format(state.current_seconds_left)}</IonCardTitle>
+      <IonCardHeader className="timer-card-header">
+        <IonCardTitle className="timer-card-title">
+          {props.timer.name}
+        </IonCardTitle>
+        <IonButton
+          fill="clear"
+          color="danger"
+          className="timer-delete-button"
+          aria-label={i18n._("Delete")}
+          onClick={props.onDelete}
+        >
+          <IonIcon slot="icon-only" icon={trashOutline} />
+        </IonButton>
       </IonCardHeader>
       <IonCardContent>
-        <CountdownRunningState
-          state={props.timer.status}
-          pause={props.pauseTimer}
-          continue={props.continueTimer}
-        ></CountdownRunningState>
+        <div className="timer-card-body">
+          <div className="timer-main">
+            <div className="timer-time">
+              {format(state.current_seconds_left)}
+            </div>
+            <CountdownRunningState
+              state={props.timer.status}
+              pause={props.pauseTimer}
+              continue={props.continueTimer}
+            ></CountdownRunningState>
+          </div>
+          <div className="timer-qr">
+            <QRCodeSVG value={link} size={128} />
+            <IonButton
+              fill="clear"
+              size="small"
+              aria-label={i18n._("Copy link")}
+              onClick={copyLink}
+            >
+              <IonIcon
+                slot="icon-only"
+                icon={linkCopied ? checkmarkOutline : linkOutline}
+              />
+            </IonButton>
+          </div>
+        </div>
       </IonCardContent>
     </IonCard>
   );

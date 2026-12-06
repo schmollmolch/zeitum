@@ -12,10 +12,11 @@ export function loginGoogle(): AuthActionTypes {
   };
 }
 
-export function loginSucceeded(email: string): AuthActionTypes {
+export function loginSucceeded(email: string, name?: string): AuthActionTypes {
   return {
     type: LOGIN_SUCCEEDED,
-    email: email
+    email: email,
+    name: name
   };
 }
 

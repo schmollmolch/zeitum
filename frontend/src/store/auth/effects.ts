@@ -18,7 +18,12 @@ const loginGoogleEffect = (action$: Observable<RootAction>) =>
     ofType(LOGIN_GOOGLE),
     flatMap(() =>
       from(signInWithPopup(auth, new GoogleAuthProvider())).pipe(
-        map(credential => loginSucceeded(credential.user.email || "")),
+        map(credential =>
+          loginSucceeded(
+            credential.user.email || "",
+            credential.user.displayName || undefined
+          )
+        ),
         catchError(err => {
           console.error(err.message);
           return of(loginFailed(err.message));
@@ -31,7 +36,11 @@ const authStateEffect = () =>
   new Observable<User | null>(subscriber =>
     onAuthStateChanged(auth, user => subscriber.next(user))
   ).pipe(
-    map(user => (user ? loginSucceeded(user.email || "") : logout()))
+    map(user =>
+      user
+        ? loginSucceeded(user.email || "", user.displayName || undefined)
+        : logout()
+    )
   );
 
 const logoutEffect = (action$: Observable<RootAction>) =>

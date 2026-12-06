@@ -2,6 +2,7 @@ export interface AuthState {
   isLoggedIn: boolean | "inprogress" | "failed";
   loginProvider: "google" | "none";
   email?: string;
+  name?: string;
 }
 
 export const LOGIN_GOOGLE = "LOGIN_GOOGLE";
@@ -16,6 +17,7 @@ interface LoginAction {
     | typeof LOGIN_FAILED
     | typeof LOGOUT;
   email?: string;
+  name?: string;
 }
 
 export type AuthActionTypes = LoginAction;
