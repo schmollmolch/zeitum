@@ -13,7 +13,6 @@ import {
 import { Trans } from "@lingui/react/macro";
 import {
   collectionGroup,
-  documentId,
   DocumentReference,
   onSnapshot,
   query,
@@ -47,7 +46,7 @@ export const ChildView = () => {
     if (!timerId) return;
     const q = query(
       collectionGroup(db, "timers"),
-      where(documentId(), "==", `timers/${timerId}`)
+      where("id", "==", timerId)
     );
     const unsubscribe = onSnapshot(q, snap => {
       if (snap.empty) {
