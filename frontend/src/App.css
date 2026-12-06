@@ -68,6 +68,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.countdown-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .timer-qr {
   display: flex;
   flex-direction: column;

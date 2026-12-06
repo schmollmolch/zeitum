@@ -6,6 +6,7 @@ import {
   TimerActionTypes,
   PAUSE_TIMER,
   CONTINUE_TIMER,
+  ADD_MINUTE_TIMER,
   EXPIRE_TIMER,
   CREATE_TIMER,
   DELETE_TIMER,
@@ -64,6 +65,17 @@ const updatedTimer = (action: TimerAction): Timer => {
   if (action.type === EXPIRE_TIMER) {
     return { ...t, status: "expired", remainingSecondsSinceLastStart: 0 };
   }
+  if (action.type === ADD_MINUTE_TIMER) {
+    if (t.status === "expired") {
+      return {
+        ...t,
+        status: "running",
+        started: new Date().toISOString(),
+        remainingSecondsSinceLastStart: 60
+      };
+    }
+    return { ...t, remainingSecondsSinceLastStart: t.remainingSecondsSinceLastStart + 60 };
+  }
   return {
     ...t,
     status: "paused",
@@ -75,7 +87,7 @@ const updatedTimer = (action: TimerAction): Timer => {
 
 const syncEffect = (action$: Observable<RootAction>) =>
   action$.pipe(
-    ofType(PAUSE_TIMER, CONTINUE_TIMER, EXPIRE_TIMER),
+    ofType(PAUSE_TIMER, CONTINUE_TIMER, ADD_MINUTE_TIMER, EXPIRE_TIMER),
     map(a => updatedTimer(a as TimerAction)),
     flatMap(syncTimer),
     ignoreElements(),

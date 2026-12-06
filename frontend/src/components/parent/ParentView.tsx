@@ -9,6 +9,7 @@ import {
   pauseTimer,
   continueTimer,
   expireTimer,
+  addMinuteTimer,
   deleteTimer
 } from "../../store/timer/actions";
 import { AppState } from "../../store";
@@ -25,6 +26,7 @@ interface ParentProps {
   pauseTimer: typeof pauseTimer;
   continueTimer: typeof continueTimer;
   expireTimer: typeof expireTimer;
+  addMinuteTimer: typeof addMinuteTimer;
   deleteTimer: typeof deleteTimer;
 }
 
@@ -57,6 +59,7 @@ class ParentView extends React.Component<ParentProps, ParentState> {
             pauseTimer={() => this.props.pauseTimer(timer)}
             continueTimer={() => this.props.continueTimer(timer)}
             expireTimer={() => this.props.expireTimer(timer)}
+            addMinuteTimer={() => this.props.addMinuteTimer(timer)}
             onDelete={() => {
               if (timer.status === "expired") {
                 this.props.deleteTimer(timer);
@@ -105,5 +108,5 @@ const mapStateToProps = (state: AppState) => ({
 
 export default connect(
   mapStateToProps,
-  { pauseTimer, continueTimer, expireTimer, deleteTimer }
+  { pauseTimer, continueTimer, expireTimer, addMinuteTimer, deleteTimer }
 )(ParentView);

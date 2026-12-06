@@ -4,6 +4,7 @@ import {
   pauseTimer,
   continueTimer,
   expireTimer,
+  addMinuteTimer,
   addTimer,
   createTimer,
   deleteTimer,
@@ -45,15 +46,43 @@ it("expire sets status expired and zeroes remaining", () => {
   expect(state.timers[0].remainingSecondsSinceLastStart).toBe(0);
 });
 
-it("create adds a new paused timer with the budget as remaining seconds", () => {
+it("create adds a new running timer with the budget as remaining seconds", () => {
   const state = timerReducer(undefined, createTimer("Breakfast", 30));
   expect(state.timers).toHaveLength(1);
   const created = state.timers[0];
   expect(created.name).toBe("Breakfast");
-  expect(created.status).toBe("paused");
+  expect(created.status).toBe("running");
   expect(created.remainingSecondsSinceLastStart).toBe(30 * 60);
   expect(created.id).toBeTruthy();
   expect(new Date(created.started).getTime()).toBeGreaterThan(Date.now() - 5000);
+});
+
+it("addMinute adds 60s to a running timer and keeps it running", () => {
+  const state = timerReducer(stateWith(baseTimer), addMinuteTimer(baseTimer));
+  expect(state.timers[0].status).toBe("running");
+  expect(state.timers[0].remainingSecondsSinceLastStart).toBe(3600 + 60);
+  expect(state.timers[0].started).toBe(baseTimer.started);
+});
+
+it("addMinute adds 60s to a paused timer and keeps it paused", () => {
+  const paused: Timer = { ...baseTimer, status: "paused" };
+  const state = timerReducer(stateWith(paused), addMinuteTimer(paused));
+  expect(state.timers[0].status).toBe("paused");
+  expect(state.timers[0].remainingSecondsSinceLastStart).toBe(3600 + 60);
+});
+
+it("addMinute restarts an expired timer with 1 minute running", () => {
+  const expired: Timer = {
+    ...baseTimer,
+    status: "expired",
+    remainingSecondsSinceLastStart: 0
+  };
+  const state = timerReducer(stateWith(expired), addMinuteTimer(expired));
+  expect(state.timers[0].status).toBe("running");
+  expect(state.timers[0].remainingSecondsSinceLastStart).toBe(60);
+  expect(new Date(state.timers[0].started).getTime()).toBeGreaterThan(
+    Date.now() - 5000
+  );
 });
 
 it("add is an upsert: re-adding the same id does not duplicate", () => {

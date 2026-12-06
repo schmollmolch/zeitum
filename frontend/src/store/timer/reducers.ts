@@ -4,6 +4,7 @@ import {
   ADD_TIMER,
   PAUSE_TIMER,
   CONTINUE_TIMER,
+  ADD_MINUTE_TIMER,
   EXPIRE_TIMER,
   CREATE_TIMER,
   DELETE_TIMER,
@@ -44,6 +45,23 @@ export function timerReducer(
                     (Date.now() - new Date(t.started).getTime()) / 1000
                   )
               }
+            : t
+        )
+      };
+    }
+    case ADD_MINUTE_TIMER: {
+      return {
+        ...state,
+        timers: state.timers.map(t =>
+          t.id === action.timer.id
+            ? t.status === "expired"
+              ? {
+                  ...t,
+                  status: "running",
+                  started: new Date().toISOString(),
+                  remainingSecondsSinceLastStart: 60
+                }
+              : { ...t, remainingSecondsSinceLastStart: t.remainingSecondsSinceLastStart + 60 }
             : t
         )
       };

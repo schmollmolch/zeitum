@@ -18,6 +18,7 @@ interface Props {
   pauseTimer: () => void;
   continueTimer: () => void;
   expireTimer: () => void;
+  addMinuteTimer: () => void;
   onDelete: () => void;
 }
 
@@ -96,6 +97,7 @@ export const Countdown = (props: Props) => {
               state={props.timer.status}
               pause={props.pauseTimer}
               continue={props.continueTimer}
+              addMinute={props.addMinuteTimer}
             ></CountdownRunningState>
           </div>
           <div className="timer-qr">

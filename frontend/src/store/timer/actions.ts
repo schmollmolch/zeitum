@@ -2,6 +2,7 @@ import { Timer } from "../../../../types";
 import {
   PAUSE_TIMER,
   CONTINUE_TIMER,
+  ADD_MINUTE_TIMER,
   TimerActionTypes,
   ADD_TIMER,
   EXPIRE_TIMER,
@@ -14,7 +15,7 @@ export function buildTimer(name: string, durationMinutes: number): Timer {
   return {
     id: crypto.randomUUID(),
     name,
-    status: "paused",
+    status: "running",
     started: new Date().toISOString(),
     remainingSecondsSinceLastStart: durationMinutes * 60
   };
@@ -53,6 +54,13 @@ export function pauseTimer(timer: Timer): TimerActionTypes {
 export function continueTimer(timer: Timer): TimerActionTypes {
   return {
     type: CONTINUE_TIMER,
+    timer: timer
+  };
+}
+
+export function addMinuteTimer(timer: Timer): TimerActionTypes {
+  return {
+    type: ADD_MINUTE_TIMER,
     timer: timer
   };
 }
