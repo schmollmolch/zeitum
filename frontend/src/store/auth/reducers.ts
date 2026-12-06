@@ -28,7 +28,8 @@ export function authReducer(
       return {
         ...state,
         isLoggedIn: true,
-        email: action.email
+        email: action.email,
+        name: action.name
       };
     }
     case LOGIN_FAILED: {
@@ -36,6 +37,7 @@ export function authReducer(
         ...state,
         isLoggedIn: "failed",
         email: undefined,
+        name: undefined,
         loginProvider: "none"
       };
     }
@@ -44,6 +46,7 @@ export function authReducer(
         ...state,
         isLoggedIn: false,
         email: undefined,
+        name: undefined,
         loginProvider: "none"
       };
     }
