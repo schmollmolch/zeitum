@@ -63,3 +63,8 @@ implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
 - `staging` → https://zeitum-git-staging-10e611-christian-schejas-projects.vercel.app
 - Vercel hobby plan rate-limits deployments (~24 h cool-down on `api-deployments-free-per-day`
   and git-push `build-rate-limit`) — space out deployment attempts.
+- **Only `main` and `staging` are built on Vercel** (project setting *Ignored Build Step*:
+  `if [ "$VERCEL_GIT_COMMIT_REF" = "main" ] || [ "$VERCEL_GIT_COMMIT_REF" = "staging" ]; then exit 1; else exit 0; fi`
+  — exit 0 cancels the build, so no quota is spent). Consequence: feature-branch pushes/PRs
+  get no preview; the preview happens on the `staging` branch alias after merging, per the
+  workflow above.
