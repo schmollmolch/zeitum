@@ -42,7 +42,7 @@ export const Countdown = (props: Props) => {
   });
   const [linkCopied, setLinkCopied] = React.useState(false);
 
-  const link = `https://zeitum.de/t/${props.timer.id}`;
+  const link = `${window.location.origin}/t/${props.timer.id}`;
 
   const copyLink = () => {
     void navigator.clipboard.writeText(link);
