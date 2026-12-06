@@ -1,8 +1,14 @@
 # AGENTS.md — zeitum!
 
 Agent guide for this repo (Vibe reads this file like other tools read CLAUDE.md).
-See [CONTEXT.md](./CONTEXT.md) for what the app is, [PLAN.md](./PLAN.md) for per-feature
-implementation planning, and [CHECKLIST.md](./CHECKLIST.md) for setup history.
+See [STYLING.md](./STYLING.md) for the frontend visual guidelines.
+
+## What the app is
+
+**zeitum** ("time's up", deployed at https://zeitum.de) is a parent-facing **screen-time
+countdown app**: a parent starts a timer for their child (e.g. "John plays Splatoon"), and when
+the time runs out the child is notified that screen time is over ("Zeit ist um. Bis bald!" /
+"Timer expired!").
 
 ## Stack & commands
 
@@ -41,14 +47,26 @@ Recurring knowledge so it does not have to be re-gathered per session:
   registers the device for push via `registerChildPush(docRef)` from
   `components/parent/push.ts`. Scanning another QR code appends the id to the URL
   (`navigate(/t/<ids>, { replace: true })`), so the URL is the kid's timer-list state.
+- **Domain types & timer semantics**: shared types live in the repo-root `types.d.ts` —
+  `Timer { id, name, status: 'paused' | 'running' | 'expired', started: ISO timestamp,
+  remainingSecondsSinceLastStart, notified? }`, `User { name, timers: Timer[] }`,
+  `BackendStatus = 'fine' | 'trouble' | 'dead'`. In `store/timer/reducers.ts`: Continue sets
+  `status: "running"` + `started: now`; Pause sets `status: "paused"` and folds the elapsed
+  seconds into `remainingSecondsSinceLastStart`; at zero the timer becomes `"expired"` and the
+  card shows a red "Timer expired!" badge (`components/countdown/CountdownRunningState.tsx`).
 - **State**: redux store in `frontend/src/store/`; `ParentView` is a class component using
   `connect`; auth flag is `state.auth.isLoggedIn` (`false | "inprogress" | "failed" | true`).
 - **i18n**: Lingui with explicit `<Trans id="...">`; catalogs live in
   `frontend/src/locales/{en,de}/messages.po` with compiled `messages.js`. After adding new
   message ids run `yarn workspace @zeitum/app extract` then `yarn workspace @zeitum/app
-  compile`; reusing an existing msgid needs no catalog change.
-- **Styling**: global rules in `frontend/src/App.css`; components may carry their own CSS
-  next to the component (e.g. `components/common/KidAnimation.css`).
+  compile`; reusing an existing msgid needs no catalog change. The active locale is derived
+  from `navigator.language` (`frontend/src/i18n.ts`, default `de`).
+- **Styling**: see [STYLING.md](./STYLING.md) for the visual guidelines (flat black/white
+  theme, 3px black borders, no shadows). Global rules live in `frontend/src/App.css` and
+  `frontend/src/index.css` — override Ionic theme variables in `index.css` with an `html:root`
+  selector, not in `App.css`: Ionic's `core.css` imports after `App.css`, so `:root` overrides
+  there lose. Components may carry their own CSS next to the component (e.g.
+  `components/common/KidAnimation.css`).
 - **Tests**: vitest (`yarn workspace @zeitum/app test`); `App.test.tsx` mocks `./firebase` and
   `firebase/auth` and renders the default-exported `App` (router included) in jsdom.
 
@@ -56,8 +74,7 @@ Recurring knowledge so it does not have to be re-gathered per session:
 
 - **Bugfixes are pushed directly to `staging`** — no feature branch, no PR.
 - Only **new complex features that require planning** go to a dedicated feature branch:
-  **planned first** (in [PLAN.md](./PLAN.md)) before any code is written, then opened as a
-  PR with base `staging`.
+  **planned first** before any code is written, then opened as a PR with base `staging`.
 - All **uncertainties and decisions are settled in a Q&A session with the maintainer** before
   implementation starts — ask, don't guess.
 
@@ -73,8 +90,7 @@ Recurring knowledge so it does not have to be re-gathered per session:
 - Firebase Auth on any preview additionally needs the preview env vars to target `preview`
   (they do: all `VITE_FIREBASE_*`/`FIREBASE_*`/`CRON_SECRET` are `production` + `preview`).
 - Login providers: Firebase **Google** only (#3). "Daily budget" = one-time initial duration
-  (#4). Hand-over via QR code + copyable link only, no email (#5). (Feature-level details
-  live in PLAN.md, not here.)
+  (#4). Hand-over via QR code + copyable link only, no email (#5).
 
 ## Operational notes (learned 2026-12-06)
 
