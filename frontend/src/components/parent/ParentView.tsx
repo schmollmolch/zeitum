@@ -1,13 +1,11 @@
 import React from "react";
 
 import {
+  IonAccordion,
+  IonAccordionGroup,
   IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonModal,
-  IonTitle,
-  IonToolbar
+  IonItem,
+  IonLabel
 } from "@ionic/react";
 import { QRCodeSVG } from "qrcode.react";
 import { Trans } from "@lingui/react/macro";
@@ -28,6 +26,7 @@ import { Progress } from "../common";
 
 interface ParentProps {
   timers: Timer[];
+  timersLoaded: boolean;
   userName: string;
   pauseTimer: typeof pauseTimer;
   continueTimer: typeof continueTimer;
@@ -36,14 +35,14 @@ interface ParentProps {
 }
 
 interface ParentState {
-  handOverTimer: Timer | null;
+  handOverId: string | null;
   linkCopied: boolean;
 }
 
 class ParentView extends React.Component<ParentProps, ParentState> {
   constructor(props: ParentProps) {
     super(props);
-    this.state = { handOverTimer: null, linkCopied: false };
+    this.state = { handOverId: null, linkCopied: false };
     void registerPush(timerId => {
       const timer = this.props.timers.find(t => t.id === timerId);
       if (timer) this.props.expireTimer(timer);
@@ -60,74 +59,76 @@ class ParentView extends React.Component<ParentProps, ParentState> {
   }
 
   render() {
-    const { handOverTimer } = this.state;
+    const { handOverId } = this.state;
     return (
       <div>
+        <h2 className="parent-greeting">
+          <Trans id="Hello {name}">Hello {this.props.userName}</Trans>
+        </h2>
         <CreateTimerForm />
-        {this.props.timers.map(timer => (
-          <div key={timer.id}>
-            <Countdown
-              timer={timer}
-              pauseTimer={() => this.props.pauseTimer(timer)}
-              continueTimer={() => this.props.continueTimer(timer)}
-              expireTimer={() => this.props.expireTimer(timer)}
-            />
-            <IonButton
-              fill="outline"
-              size="small"
-              onClick={() =>
-                this.setState({ handOverTimer: timer, linkCopied: false })
-              }
-            >
-              <Trans id="Hand over">Hand over</Trans>
-            </IonButton>
-          </div>
-        ))}
-        {this.props.timers.length === 0 && <Progress title="Loading" />}
-        <IonButton fill="outline" onClick={() => this.props.logout()}>
-          <Trans id="Logout">Logout</Trans>
-        </IonButton>
-        <IonModal
-          isOpen={handOverTimer !== null}
-          onDidDismiss={() =>
-            this.setState({ handOverTimer: null, linkCopied: false })
+        <IonAccordionGroup
+          value={handOverId ?? undefined}
+          onIonChange={e =>
+            this.setState({
+              handOverId: (e.detail.value as string) || null,
+              linkCopied: false
+            })
           }
         >
-          {handOverTimer && (
-            <>
-              <IonHeader>
-                <IonToolbar>
-                  <IonButtons slot="start">
-                    <IonButton
-                      onClick={() =>
-                        this.setState({ handOverTimer: null, linkCopied: false })
-                      }
-                    >
-                      <Trans id="Close">Close</Trans>
+          {this.props.timers.map(timer => (
+            <div key={timer.id}>
+              <Countdown
+                timer={timer}
+                pauseTimer={() => this.props.pauseTimer(timer)}
+                continueTimer={() => this.props.continueTimer(timer)}
+                expireTimer={() => this.props.expireTimer(timer)}
+              />
+              <div className="hand-over-card">
+                <IonAccordion value={timer.id}>
+                  <IonItem slot="header" button detail={false}>
+                    <IonLabel>
+                      <Trans id="Hand over">Hand over</Trans>
+                    </IonLabel>
+                  </IonItem>
+                  <div
+                    slot="content"
+                    className="ion-padding ion-text-center"
+                  >
+                    <QRCodeSVG
+                      value={this.handOverLink(timer)}
+                      size={256}
+                    />
+                    <p>
+                      <code>{this.handOverLink(timer)}</code>
+                    </p>
+                    <IonButton onClick={() => this.copyLink(timer)}>
+                      {this.state.linkCopied && handOverId === timer.id ? (
+                        <Trans id="Copied!">Copied!</Trans>
+                      ) : (
+                        <Trans id="Copy link">Copy link</Trans>
+                      )}
                     </IonButton>
-                  </IonButtons>
-                  <IonTitle>{handOverTimer.name}</IonTitle>
-                </IonToolbar>
-              </IonHeader>
-              <IonContent className="ion-text-center ion-padding">
-                <QRCodeSVG
-                  value={this.handOverLink(handOverTimer)}
-                  size={256}
-                />
-                <p>
-                  <code>{this.handOverLink(handOverTimer)}</code>
-                </p>
-                <IonButton onClick={() => this.copyLink(handOverTimer)}>
-                  {this.state.linkCopied ? (
-                    <Trans id="Copied!">Copied!</Trans>
-                  ) : (
-                    <Trans id="Copy link">Copy link</Trans>
-                  )}
-                </IonButton>
-              </IonContent>
-            </>
-          )}
-        </IonModal>
+                  </div>
+                </IonAccordion>
+              </div>
+            </div>
+          ))}
+        </IonAccordionGroup>
+        {!this.props.timersLoaded && <Progress title="Loading" />}
+        {this.props.timersLoaded && this.props.timers.length === 0 && (
+          <p className="no-timers">
+            <Trans id="No timers yet">No timers yet</Trans>
+          </p>
+        )}
+        <div className="parent-actions">
+          <IonButton
+            fill="outline"
+            expand="block"
+            onClick={() => this.props.logout()}
+          >
+            <Trans id="Logout">Logout</Trans>
+          </IonButton>
+        </div>
       </div>
     );
   }
@@ -135,6 +136,7 @@ class ParentView extends React.Component<ParentProps, ParentState> {
 
 const mapStateToProps = (state: AppState) => ({
   timers: state.timers.timers,
+  timersLoaded: state.timers.timersLoaded,
   userName: state.timers.name
 });
 

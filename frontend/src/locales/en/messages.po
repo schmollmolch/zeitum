@@ -24,7 +24,6 @@ msgstr "Add zeitum to your home screen (Share → Add to Home Screen), then open
 
 #. js-lingui-explicit-id
 #: src/components/login/Login.tsx:66
-#: src/components/parent/ParentView.tsx:106
 msgid "Close"
 msgstr "Close"
 
@@ -38,12 +37,12 @@ msgstr "Continue"
 #~ msgstr "Continue..."
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:122
+#: src/components/parent/ParentView.tsx:106
 msgid "Copied!"
 msgstr "Copied!"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:124
+#: src/components/parent/ParentView.tsx:108
 msgid "Copy link"
 msgstr "Copy link"
 
@@ -63,9 +62,15 @@ msgid "Enable notifications"
 msgstr "Enable notifications"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:82
+#: src/components/parent/ParentView.tsx:90
 msgid "Hand over"
 msgstr "Hand over"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: this.props.userName
+#: src/components/parent/ParentView.tsx:66
+msgid "Hello {name}"
+msgstr "Hello {0}"
 
 #. js-lingui-explicit-id
 #: src/components/login/Login.tsx:44
@@ -95,7 +100,7 @@ msgid "Login with Google"
 msgstr "Login with Google"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:88
+#: src/components/parent/ParentView.tsx:129
 msgid "Logout"
 msgstr "Logout"
 
@@ -108,6 +113,11 @@ msgstr "Name"
 #: src/components/parent/CreateTimerForm.tsx:39
 msgid "New timer"
 msgstr "New timer"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:120
+msgid "No timers yet"
+msgstr "No timers yet"
 
 #. js-lingui-explicit-id
 #: src/components/child/ChildView.tsx:112

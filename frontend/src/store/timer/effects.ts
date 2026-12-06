@@ -11,7 +11,7 @@ import {
   CreateTimerAction,
   TimerAction
 } from "./types";
-import { addTimer, buildTimer } from "./actions";
+import { addTimer, timersLoaded } from "./actions";
 import { AuthActionTypes, LOGIN_SUCCEEDED } from "../auth/types";
 import { loginFailed } from "../auth/actions";
 import { RootAction } from "../types";
@@ -87,7 +87,7 @@ const syncEffect = (action$: Observable<RootAction>) =>
 const createTimerEffect = (action$: Observable<RootAction>) =>
   action$.pipe(
     ofType(CREATE_TIMER),
-    map(a => buildTimer((a as CreateTimerAction).name, (a as CreateTimerAction).durationMinutes)),
+    map(a => (a as CreateTimerAction).timer),
     flatMap(timer =>
       from(
         (async () => {
@@ -116,7 +116,7 @@ const loadAfterLogin = (action$: Observable<RootAction>) =>
     ofType(LOGIN_SUCCEEDED),
     map(() => auth.currentUser?.uid || ""),
     flatMap(getTimers),
-    flatMap(timers => from(timers.map(addTimer))),
+    flatMap(timers => from([...timers.map(addTimer), timersLoaded()])),
     catchError(err => {
       console.error(err.message);
       return of(loginFailed(err));
