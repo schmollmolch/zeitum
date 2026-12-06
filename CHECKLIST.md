@@ -36,12 +36,14 @@ Everything in code is done (see [PLAN.md](./PLAN.md)). These are the manual step
       match /users/{uid} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
         match /timers/{timerId} {
-          allow read: if true;
           allow write: if request.auth != null && request.auth.uid == uid;
           match /devices/{token} {
             allow create: if true;
           }
         }
+      }
+      match /{path=**}/timers/{timerId} {
+        allow read: if true;
       }
     }
   }
