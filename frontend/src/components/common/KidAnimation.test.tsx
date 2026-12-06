@@ -2,12 +2,17 @@
 import React, { act } from "react";
 import { it, expect, vi, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { KidAnimation } from "./KidAnimation";
+import { KidAnimation, SCENES } from "./KidAnimation";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+it("offers at least 10 different scenes", () => {
+  expect(SCENES.length).toBeGreaterThanOrEqual(10);
+  expect(new Set(SCENES).size).toBe(SCENES.length);
 });
 
 it("animates while running and switches to a different scene every 20s", () => {
@@ -21,7 +26,7 @@ it("animates while running and switches to a different scene every 20s", () => {
     vi.advanceTimersByTime(20000);
   });
   const second = el.getAttribute("data-scene");
-  expect(["tv", "games", "party"]).toContain(second);
+  expect(SCENES).toContain(second);
   expect(second).not.toBe(first);
   act(() => {
     vi.advanceTimersByTime(20000);

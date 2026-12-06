@@ -29,6 +29,9 @@ export default defineConfig({
       srcDir: "src",
       filename: "sw.ts",
       registerType: "autoUpdate",
+      injectManifest: {
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024
+      },
       includeAssets: ["favicon.ico", "robots.txt"],
       manifest: {
         name: "zeitum",

@@ -225,6 +225,93 @@
   }
 }
 
+.kid-animation .swing {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: kid-swing 1.6s ease-in-out infinite alternate;
+}
+
+.kid-animation .skate-ride {
+  animation: kid-ride 3.2s ease-in-out infinite alternate;
+}
+
+.kid-animation .wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kid-wheel-spin 0.9s linear infinite;
+}
+
+.kid-animation .speed {
+  animation: kid-sparkle 0.5s linear infinite;
+}
+
+.kid-animation .speed.sp2 {
+  animation-delay: -0.25s;
+}
+
+.kid-animation .speed.sp3 {
+  animation-delay: -0.4s;
+}
+
+.kid-animation .soccer-ball {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kid-ball-roll 1.8s ease-in-out infinite alternate;
+}
+
+.kid-animation .dice {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kid-dice-tumble 1.4s ease-in-out infinite;
+}
+
+.kid-animation .dice.d2 {
+  animation-delay: -0.7s;
+}
+
+.kid-animation .page {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: kid-page-flip 1.2s ease-in-out infinite;
+}
+
+.kid-animation .stroke {
+  opacity: 0;
+  animation: kid-stroke-appear 4s linear infinite;
+}
+
+.kid-animation .stroke.st2 {
+  animation-delay: -1s;
+}
+
+.kid-animation .stroke.st3 {
+  animation-delay: -2s;
+}
+
+.kid-animation .stroke.st4 {
+  animation-delay: -3s;
+}
+
+.kid-animation .drop-block {
+  animation: kid-block-drop 2s cubic-bezier(0.5, 0, 1, 0.6) infinite;
+}
+
+.kid-animation .pedal {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: kid-pedal 0.8s ease-in-out infinite alternate;
+}
+
+.kid-animation .bounce {
+  animation: kid-bounce 0.9s ease-in-out infinite;
+}
+
+.kid-animation .mat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kid-mat-dip 0.9s ease-in-out infinite;
+}
+
 @keyframes kid-sparkle {
   0%,
   100% {
@@ -232,6 +319,110 @@
   }
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes kid-swing {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes kid-ride {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(64px);
+  }
+}
+
+@keyframes kid-wheel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kid-ball-roll {
+  from {
+    transform: translateX(0) rotate(0deg);
+  }
+  to {
+    transform: translateX(140px) rotate(360deg);
+  }
+}
+
+@keyframes kid-dice-tumble {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(180deg);
+  }
+}
+
+@keyframes kid-page-flip {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.15);
+  }
+}
+
+@keyframes kid-stroke-appear {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes kid-block-drop {
+  0% {
+    transform: translateY(-60px);
+  }
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes kid-pedal {
+  from {
+    transform: rotate(-25deg);
+  }
+  to {
+    transform: rotate(25deg);
+  }
+}
+
+@keyframes kid-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-30px);
+  }
+}
+
+@keyframes kid-mat-dip {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.6);
   }
 }
 
