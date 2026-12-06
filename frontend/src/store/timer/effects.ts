@@ -8,6 +8,7 @@ import {
   CONTINUE_TIMER,
   EXPIRE_TIMER,
   CREATE_TIMER,
+  DELETE_TIMER,
   CreateTimerAction,
   TimerAction
 } from "./types";
@@ -111,6 +112,35 @@ const createTimerEffect = (action$: Observable<RootAction>) =>
     })
   );
 
+const deleteTimerEffect = (action$: Observable<RootAction>) =>
+  action$.pipe(
+    ofType(DELETE_TIMER),
+    map(a => (a as TimerAction).timer),
+    flatMap(timer =>
+      from(
+        (async () => {
+          const user = auth.currentUser;
+          if (!user) throw new Error("not logged in");
+          const headers = await authHeaders();
+          const res = await fetch(
+            `/api/timer?id=${encodeURIComponent(user.uid)}`,
+            {
+              method: "DELETE",
+              headers: { "content-type": "application/json", ...headers },
+              body: JSON.stringify(timer)
+            }
+          );
+          return checkStatus(res);
+        })()
+      )
+    ),
+    ignoreElements(),
+    catchError(err => {
+      console.error(err.message);
+      return of();
+    })
+  );
+
 const loadAfterLogin = (action$: Observable<RootAction>) =>
   action$.pipe(
     ofType(LOGIN_SUCCEEDED),
@@ -126,5 +156,6 @@ const loadAfterLogin = (action$: Observable<RootAction>) =>
 export const timerEffects = combineEpics(
   syncEffect,
   loadAfterLogin,
-  createTimerEffect
+  createTimerEffect,
+  deleteTimerEffect
 );

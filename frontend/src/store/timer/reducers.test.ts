@@ -6,6 +6,7 @@ import {
   expireTimer,
   addTimer,
   createTimer,
+  deleteTimer,
   timersLoaded
 } from "./actions";
 import { Timer } from "../../../../types";
@@ -71,6 +72,11 @@ it("create + re-add of the same timer does not duplicate", () => {
     addTimer((action as { timer: Timer }).timer)
   );
   expect(state.timers).toHaveLength(1);
+});
+
+it("delete removes the timer", () => {
+  const state = timerReducer(stateWith(baseTimer), deleteTimer(baseTimer));
+  expect(state.timers).toHaveLength(0);
 });
 
 it("timersLoaded sets the loaded flag", () => {

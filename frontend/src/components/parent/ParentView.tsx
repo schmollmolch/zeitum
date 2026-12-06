@@ -3,6 +3,7 @@ import React from "react";
 import {
   IonAccordion,
   IonAccordionGroup,
+  IonAlert,
   IonButton,
   IonItem,
   IonLabel
@@ -15,10 +16,12 @@ import { Timer } from "../../../../types";
 import {
   pauseTimer,
   continueTimer,
-  expireTimer
+  expireTimer,
+  deleteTimer
 } from "../../store/timer/actions";
 import { logout } from "../../store/auth/actions";
 import { AppState } from "../../store";
+import { i18n } from "../../i18n";
 import { registerPush } from "./push";
 import CreateTimerForm from "./CreateTimerForm";
 
@@ -31,18 +34,20 @@ interface ParentProps {
   pauseTimer: typeof pauseTimer;
   continueTimer: typeof continueTimer;
   expireTimer: typeof expireTimer;
+  deleteTimer: typeof deleteTimer;
   logout: typeof logout;
 }
 
 interface ParentState {
   handOverId: string | null;
   linkCopied: boolean;
+  deleteCandidate: Timer | null;
 }
 
 class ParentView extends React.Component<ParentProps, ParentState> {
   constructor(props: ParentProps) {
     super(props);
-    this.state = { handOverId: null, linkCopied: false };
+    this.state = { handOverId: null, linkCopied: false, deleteCandidate: null };
     void registerPush(timerId => {
       const timer = this.props.timers.find(t => t.id === timerId);
       if (timer) this.props.expireTimer(timer);
@@ -111,9 +116,39 @@ class ParentView extends React.Component<ParentProps, ParentState> {
                   </div>
                 </IonAccordion>
               </div>
+              <div className="timer-actions">
+                <IonButton
+                  fill="outline"
+                  color="danger"
+                  size="small"
+                  onClick={() => this.setState({ deleteCandidate: timer })}
+                >
+                  <Trans id="Delete">Delete</Trans>
+                </IonButton>
+              </div>
             </div>
           ))}
         </IonAccordionGroup>
+        <IonAlert
+          isOpen={this.state.deleteCandidate !== null}
+          onDidDismiss={() => this.setState({ deleteCandidate: null })}
+          header={this.state.deleteCandidate?.name}
+          message={i18n._("Really delete this timer?")}
+          buttons={[
+            {
+              text: i18n._("Cancel"),
+              role: "cancel"
+            },
+            {
+              text: i18n._("Delete"),
+              role: "destructive",
+              handler: () => {
+                if (this.state.deleteCandidate)
+                  this.props.deleteTimer(this.state.deleteCandidate);
+              }
+            }
+          ]}
+        />
         {!this.props.timersLoaded && <Progress title="Loading" />}
         {this.props.timersLoaded && this.props.timers.length === 0 && (
           <p className="no-timers">
@@ -142,5 +177,5 @@ const mapStateToProps = (state: AppState) => ({
 
 export default connect(
   mapStateToProps,
-  { pauseTimer, continueTimer, expireTimer, logout }
+  { pauseTimer, continueTimer, expireTimer, deleteTimer, logout }
 )(ParentView);

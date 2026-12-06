@@ -14,6 +14,16 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:136
+msgid "Really delete this timer?"
+msgstr "Diesen Timer wirklich löschen?"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:139
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. js-lingui-explicit-id
 #: src/components/child/ChildView.tsx:104
 msgid "Notifications need the app on the home screen"
 msgstr "Füge zeitum zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm) und öffne den Timer-Link erneut, um benachrichtigt zu werden."
@@ -33,12 +43,12 @@ msgstr ""
 #~ msgstr "Weiter..."
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:106
+#: src/components/parent/ParentView.tsx:111
 msgid "Copied!"
 msgstr "Kopiert!"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:108
+#: src/components/parent/ParentView.tsx:113
 msgid "Copy link"
 msgstr "Link kopieren"
 
@@ -46,6 +56,12 @@ msgstr "Link kopieren"
 #: src/components/parent/CreateTimerForm.tsx:76
 msgid "Create timer"
 msgstr "Timer erstellen"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:126
+#: src/components/parent/ParentView.tsx:143
+msgid "Delete"
+msgstr "Löschen"
 
 #. js-lingui-explicit-id
 #: src/components/parent/CreateTimerForm.tsx:67
@@ -58,13 +74,13 @@ msgid "Enable notifications"
 msgstr "Benachrichtigungen aktivieren"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:90
+#: src/components/parent/ParentView.tsx:95
 msgid "Hand over"
 msgstr "Übergeben"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: this.props.userName
-#: src/components/parent/ParentView.tsx:66
+#: src/components/parent/ParentView.tsx:71
 msgid "Hello {name}"
 msgstr "Hallo {name}"
 
@@ -96,7 +112,7 @@ msgstr ""
 #~ msgstr "Mit Google anmelden"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:129
+#: src/components/parent/ParentView.tsx:164
 msgid "Logout"
 msgstr ""
 
@@ -115,7 +131,7 @@ msgid "New timer"
 msgstr "Neuer Timer"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:120
+#: src/components/parent/ParentView.tsx:155
 msgid "No timers yet"
 msgstr "Noch keine Timer"
 

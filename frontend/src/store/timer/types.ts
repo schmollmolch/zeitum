@@ -8,6 +8,7 @@ export const CONTINUE_TIMER = "CONTINUE";
 export const ADD_TIMER = "ADD";
 export const EXPIRE_TIMER = "EXPIRE";
 export const CREATE_TIMER = "CREATE";
+export const DELETE_TIMER = "DELETE";
 export const TIMERS_LOADED = "TIMERS_LOADED";
 
 export interface TimerAction {
@@ -15,7 +16,8 @@ export interface TimerAction {
     | typeof PAUSE_TIMER
     | typeof CONTINUE_TIMER
     | typeof ADD_TIMER
-    | typeof EXPIRE_TIMER;
+    | typeof EXPIRE_TIMER
+    | typeof DELETE_TIMER;
   timer: Timer;
 }
 

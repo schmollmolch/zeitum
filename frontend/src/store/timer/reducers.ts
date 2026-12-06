@@ -6,6 +6,7 @@ import {
   CONTINUE_TIMER,
   EXPIRE_TIMER,
   CREATE_TIMER,
+  DELETE_TIMER,
   TIMERS_LOADED
 } from "./types";
 const initialState: TimerState = {
@@ -80,6 +81,12 @@ export function timerReducer(
       return {
         ...state,
         timers: [action.timer, ...state.timers]
+      };
+    }
+    case DELETE_TIMER: {
+      return {
+        ...state,
+        timers: state.timers.filter(t => t.id !== action.timer.id)
       };
     }
     case TIMERS_LOADED: {

@@ -13,6 +13,16 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:136
+msgid "Really delete this timer?"
+msgstr "Really delete this timer?"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:139
+msgid "Cancel"
+msgstr "Cancel"
+
 #: src/components/common/Progress.tsx:3
 #~ msgid "{0}"
 #~ msgstr "{0}"
@@ -37,12 +47,12 @@ msgstr "Continue"
 #~ msgstr "Continue..."
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:106
+#: src/components/parent/ParentView.tsx:111
 msgid "Copied!"
 msgstr "Copied!"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:108
+#: src/components/parent/ParentView.tsx:113
 msgid "Copy link"
 msgstr "Copy link"
 
@@ -50,6 +60,12 @@ msgstr "Copy link"
 #: src/components/parent/CreateTimerForm.tsx:76
 msgid "Create timer"
 msgstr "Create timer"
+
+#. js-lingui-explicit-id
+#: src/components/parent/ParentView.tsx:126
+#: src/components/parent/ParentView.tsx:143
+msgid "Delete"
+msgstr "Delete"
 
 #. js-lingui-explicit-id
 #: src/components/parent/CreateTimerForm.tsx:67
@@ -62,13 +78,13 @@ msgid "Enable notifications"
 msgstr "Enable notifications"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:90
+#: src/components/parent/ParentView.tsx:95
 msgid "Hand over"
 msgstr "Hand over"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: this.props.userName
-#: src/components/parent/ParentView.tsx:66
+#: src/components/parent/ParentView.tsx:71
 msgid "Hello {name}"
 msgstr "Hello {0}"
 
@@ -100,7 +116,7 @@ msgid "Login with Google"
 msgstr "Login with Google"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:129
+#: src/components/parent/ParentView.tsx:164
 msgid "Logout"
 msgstr "Logout"
 
@@ -115,7 +131,7 @@ msgid "New timer"
 msgstr "New timer"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:120
+#: src/components/parent/ParentView.tsx:155
 msgid "No timers yet"
 msgstr "No timers yet"
 
