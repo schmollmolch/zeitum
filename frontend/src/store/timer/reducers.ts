@@ -10,8 +10,9 @@ import {
   DELETE_TIMER,
   TIMERS_LOADED
 } from "./types";
+import { applyTimerTransition, TimerTransitionType } from "./transitions";
+
 const initialState: TimerState = {
-  name: "",
   timersLoaded: false,
   timers: []
 };
@@ -21,57 +22,15 @@ export function timerReducer(
   action: TimerActionTypes
 ): TimerState {
   switch (action.type) {
-    case CONTINUE_TIMER: {
-      return {
-        ...state,
-        timers: state.timers.map(t =>
-          t.id === action.timer.id
-            ? { ...t, status: "running", started: new Date().toISOString() }
-            : t
-        )
-      };
-    }
-    case PAUSE_TIMER: {
-      return {
-        ...state,
-        timers: state.timers.map(t =>
-          t.id === action.timer.id
-            ? {
-                ...t,
-                status: "paused",
-                remainingSecondsSinceLastStart:
-                  t.remainingSecondsSinceLastStart -
-                  Math.floor(
-                    (Date.now() - new Date(t.started).getTime()) / 1000
-                  )
-              }
-            : t
-        )
-      };
-    }
-    case ADD_MINUTE_TIMER: {
-      return {
-        ...state,
-        timers: state.timers.map(t =>
-          t.id === action.timer.id
-            ? t.status === "expired"
-              ? {
-                  ...t,
-                  status: "running",
-                  started: new Date().toISOString(),
-                  remainingSecondsSinceLastStart: 60
-                }
-              : { ...t, remainingSecondsSinceLastStart: t.remainingSecondsSinceLastStart + 60 }
-            : t
-        )
-      };
-    }
+    case CONTINUE_TIMER:
+    case PAUSE_TIMER:
+    case ADD_MINUTE_TIMER:
     case EXPIRE_TIMER: {
       return {
         ...state,
         timers: state.timers.map(t =>
           t.id === action.timer.id
-            ? { ...t, status: "expired", remainingSecondsSinceLastStart: 0 }
+            ? applyTimerTransition(t, action.type as TimerTransitionType)
             : t
         )
       };

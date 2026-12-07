@@ -1,4 +1,4 @@
-export const MAX_TIMER_IDS = 30;
+export const FIRESTORE_IN_QUERY_LIMIT = 30;
 
 export const parseTimerIds = (param: string | undefined): string[] => {
   if (!param) return [];
@@ -6,7 +6,7 @@ export const parseTimerIds = (param: string | undefined): string[] => {
     .split(",")
     .map(id => id.trim())
     .filter(Boolean);
-  return [...new Set(ids)].slice(0, MAX_TIMER_IDS);
+  return [...new Set(ids)].slice(0, FIRESTORE_IN_QUERY_LIMIT);
 };
 
 export const appendTimerId = (

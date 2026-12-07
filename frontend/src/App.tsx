@@ -21,7 +21,13 @@ import {
 import { logOutOutline } from "ionicons/icons";
 import { Analytics } from "@vercel/analytics/react";
 
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+  matchPath,
+  useLocation
+} from "react-router-dom";
 import { connect } from "react-redux";
 import { AppState } from "./store";
 import { logout } from "./store/auth/actions";
@@ -37,7 +43,8 @@ interface AppProps {
 
 const App = (props: AppProps) => {
   const location = useLocation();
-  const isChildView = /^\/t\/[^/]+/.test(location.pathname);
+  const isChildView =
+    matchPath({ path: "/t/:timerId", end: false }, location.pathname) !== null;
   return (
     <IonApp>
       <Analytics />

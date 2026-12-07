@@ -1,15 +1,38 @@
+import { timingSafeEqual } from "node:crypto";
 import { VercelRequest, VercelResponse } from "@vercel/node";
 import { getMessaging } from "firebase-admin/messaging";
 import { db } from "../firebase-admin";
 import { Timer } from "../../../types";
+import { getCurrentSecondsLeft } from "../../../timer-utils";
+
+const MAX_TOKENS_PER_MULTICAST = 500;
+const DEAD_TOKEN_ERROR_CODES = new Set([
+  "messaging/registration-token-not-registered",
+  "messaging/invalid-registration-token"
+]);
+
+const secretsMatch = (
+  provided: string | undefined,
+  expected: string | undefined
+): boolean => {
+  if (!provided || !expected) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
 
 export default async function (req: VercelRequest, res: VercelResponse) {
-  if (req.headers["x-cron-secret"] !== process.env.CRON_SECRET) {
+  const provided = req.headers["x-cron-secret"];
+  if (
+    !secretsMatch(
+      typeof provided === "string" ? provided : undefined,
+      process.env.CRON_SECRET
+    )
+  ) {
     res.status(401).send("Unauthorized");
     return;
   }
 
-  const now = Date.now();
   const snap = await db
     .collectionGroup("timers")
     .where("status", "==", "running")
@@ -19,10 +42,7 @@ export default async function (req: VercelRequest, res: VercelResponse) {
   for (const docSnap of snap.docs) {
     const timer = { id: docSnap.id, ...(docSnap.data() as Omit<Timer, "id">) };
     if (timer.notified) continue;
-    const endsAt =
-      new Date(timer.started).getTime() +
-      timer.remainingSecondsSinceLastStart * 1000;
-    if (endsAt <= now) {
+    if (getCurrentSecondsLeft(timer) === 0) {
       const updated: Timer = {
         ...timer,
         status: "expired",
@@ -49,11 +69,13 @@ export default async function (req: VercelRequest, res: VercelResponse) {
       .collection("devices")
       .get();
     const tokens = [
-      ...userDevices.docs.map(d => d.id),
-      ...timerDevices.docs.map(d => d.id)
-    ];
+      ...new Set([
+        ...userDevices.docs.map(d => d.id),
+        ...timerDevices.docs.map(d => d.id)
+      ])
+    ].slice(0, MAX_TOKENS_PER_MULTICAST);
     if (tokens.length > 0) {
-      await getMessaging().sendEachForMulticast({
+      const response = await getMessaging().sendEachForMulticast({
         tokens,
         notification: {
           title: "zeitum",
@@ -61,6 +83,28 @@ export default async function (req: VercelRequest, res: VercelResponse) {
         },
         data: { timerId: timer.id }
       });
+      const deadTokens = tokens.filter((_, i) => {
+        const code = response.responses[i].error?.code;
+        return code !== undefined && DEAD_TOKEN_ERROR_CODES.has(code);
+      });
+      await Promise.all(
+        deadTokens.flatMap(token => [
+          db
+            .collection("users")
+            .doc(ownerUid)
+            .collection("devices")
+            .doc(token)
+            .delete(),
+          db
+            .collection("users")
+            .doc(ownerUid)
+            .collection("timers")
+            .doc(timer.id)
+            .collection("devices")
+            .doc(token)
+            .delete()
+        ])
+      );
     }
   }
 

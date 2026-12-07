@@ -1,16 +1,10 @@
 import React from "react";
 import {
   IonButton,
-  IonButtons,
   IonCard,
   IonCardTitle,
   IonCardContent,
-  IonCardHeader,
-  IonContent,
-  IonHeader,
-  IonModal,
-  IonTitle,
-  IonToolbar
+  IonCardHeader
 } from "@ionic/react";
 import { Trans } from "@lingui/react/macro";
 import { connect } from "react-redux";
@@ -19,8 +13,7 @@ import { useNavigate } from "react-router-dom";
 import Log from "../../common/Log";
 import { loginGoogle } from "../../store/auth/actions";
 import { AppState } from "../../store";
-
-const QrScanner = React.lazy(() => import("./QrScanner"));
+import { QrScannerModal } from "./QrScannerModal";
 
 interface LoginProps {
   loginInProgress: boolean;
@@ -58,30 +51,14 @@ const Login = (props: LoginProps) => {
           <Trans id="Scan QR code">Scan QR code</Trans>
         </IonButton>
       </IonCardContent>
-      <IonModal isOpen={scanning} onDidDismiss={() => setScanning(false)}>
-        <IonHeader>
-          <IonToolbar>
-            <IonButtons slot="start">
-              <IonButton onClick={() => setScanning(false)}>
-                <Trans id="Close">Close</Trans>
-              </IonButton>
-            </IonButtons>
-            <IonTitle>
-              <Trans id="Scan QR code">Scan QR code</Trans>
-            </IonTitle>
-          </IonToolbar>
-        </IonHeader>
-        <IonContent className="ion-padding">
-          <React.Suspense fallback={null}>
-            <QrScanner
-              onScan={timerId => {
-                setScanning(false);
-                navigate(`/t/${timerId}`);
-              }}
-            />
-          </React.Suspense>
-        </IonContent>
-      </IonModal>
+      <QrScannerModal
+        isOpen={scanning}
+        onClose={() => setScanning(false)}
+        onScan={timerId => {
+          setScanning(false);
+          navigate(`/t/${timerId}`);
+        }}
+      />
     </IonCard>
   );
 };

@@ -10,6 +10,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import { checkmarkOutline, linkOutline, trashOutline } from "ionicons/icons";
 import { Timer } from "../../../../types";
+import { getCurrentSecondsLeft } from "../../../../timer-utils";
 import { CountdownRunningState } from "./CountdownRunningState";
 import { i18n } from "../../i18n";
 
@@ -38,16 +39,10 @@ export const getCountdownColor = (totalSeconds: number): string => {
   return `hsl(${hue} 100% 40%)`;
 };
 
-export const getCurrentSecondsLeft = (timer: Timer): number => {
-  if (timer.status !== "running") return timer.remainingSecondsSinceLastStart;
-  const endsAt =
-    new Date(timer.started).getTime() + timer.remainingSecondsSinceLastStart * 1000;
-  return Math.max(0, Math.round((endsAt - Date.now()) / 1000));
-};
-
 export const Countdown = (props: Props) => {
   const [, setTick] = React.useState(0);
   const [linkCopied, setLinkCopied] = React.useState(false);
+  const expireTimerRef = React.useRef(props.expireTimer);
 
   const link = `${window.location.origin}/t/${props.timer.id}`;
 
@@ -58,13 +53,17 @@ export const Countdown = (props: Props) => {
   };
 
   React.useEffect(() => {
+    expireTimerRef.current = props.expireTimer;
+  });
+
+  React.useEffect(() => {
     if (props.timer.status !== "running") return;
     const interval = setInterval(() => {
       setTick(t => t + 1);
-      if (getCurrentSecondsLeft(props.timer) <= 0) props.expireTimer();
+      if (getCurrentSecondsLeft(props.timer) <= 0) expireTimerRef.current();
     }, 1000);
     return () => clearInterval(interval);
-  }, [props.timer, props.expireTimer]);
+  }, [props.timer]);
 
   const currentSecondsLeft = getCurrentSecondsLeft(props.timer);
 

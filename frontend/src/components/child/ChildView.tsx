@@ -3,18 +3,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   IonBadge,
   IonButton,
-  IonButtons,
   IonCard,
   IonCardContent,
   IonCardHeader,
   IonCardSubtitle,
   IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonModal,
-  IonSpinner,
-  IonTitle,
-  IonToolbar
+  IonSpinner
 } from "@ionic/react";
 import { Trans } from "@lingui/react/macro";
 import {
@@ -26,21 +20,16 @@ import {
 } from "firebase/firestore";
 import { db } from "../../firebase";
 import { Timer } from "../../../../types";
-import {
-  format,
-  getCountdownColor,
-  getCurrentSecondsLeft,
-  LOW_TIME_SECONDS
-} from "../countdown";
+import { getCurrentSecondsLeft } from "../../../../timer-utils";
+import { format, getCountdownColor, LOW_TIME_SECONDS } from "../countdown";
 import {
   checkPushSupport,
   PushSupportStatus,
   registerChildPush
 } from "../parent/push";
 import { KidAnimation } from "../common/KidAnimation";
+import { QrScannerModal } from "../login/QrScannerModal";
 import { appendTimerId, parseTimerIds } from "./timerIds";
-
-const QrScanner = React.lazy(() => import("../login/QrScanner"));
 
 export const ChildView = () => {
   const { timerId } = useParams<{ timerId: string }>();
@@ -57,6 +46,14 @@ export const ChildView = () => {
     null
   );
   const timerDocRefs = React.useRef<DocumentReference[]>([]);
+
+  const refreshPushStatus = (refs: DocumentReference[]) => {
+    refs.forEach(ref => {
+      void registerChildPush(ref).then(() =>
+        checkPushSupport().then(setPushStatus)
+      );
+    });
+  };
 
   React.useEffect(() => {
     void checkPushSupport().then(setPushStatus);
@@ -82,11 +79,7 @@ export const ChildView = () => {
         }))
       );
       timerDocRefs.current = docs.map(docSnap => docSnap.ref);
-      docs.forEach(docSnap => {
-        void registerChildPush(docSnap.ref).then(() =>
-          checkPushSupport().then(setPushStatus)
-        );
-      });
+      refreshPushStatus(timerDocRefs.current);
     });
     return () => unsubscribe();
   }, [timerIds]);
@@ -183,13 +176,7 @@ export const ChildView = () => {
           {pushStatus === "permission-default" && (
             <IonButton
               size="small"
-              onClick={() => {
-                timerDocRefs.current.forEach(ref => {
-                  void registerChildPush(ref).then(() =>
-                    checkPushSupport().then(setPushStatus)
-                  );
-                });
-              }}
+              onClick={() => refreshPushStatus(timerDocRefs.current)}
             >
               <Trans id="Enable notifications">Enable notifications</Trans>
             </IonButton>
@@ -201,32 +188,16 @@ export const ChildView = () => {
           <Trans id="Scan QR code">Scan QR code</Trans>
         </IonButton>
       </div>
-      <IonModal isOpen={scanning} onDidDismiss={() => setScanning(false)}>
-        <IonHeader>
-          <IonToolbar>
-            <IonButtons slot="start">
-              <IonButton onClick={() => setScanning(false)}>
-                <Trans id="Close">Close</Trans>
-              </IonButton>
-            </IonButtons>
-            <IonTitle>
-              <Trans id="Scan QR code">Scan QR code</Trans>
-            </IonTitle>
-          </IonToolbar>
-        </IonHeader>
-        <IonContent className="ion-padding">
-          <React.Suspense fallback={null}>
-            <QrScanner
-              onScan={newTimerId => {
-                setScanning(false);
-                navigate(`/t/${appendTimerId(timerId, newTimerId)}`, {
-                  replace: true
-                });
-              }}
-            />
-          </React.Suspense>
-        </IonContent>
-      </IonModal>
+      <QrScannerModal
+        isOpen={scanning}
+        onClose={() => setScanning(false)}
+        onScan={newTimerId => {
+          setScanning(false);
+          navigate(`/t/${appendTimerId(timerId, newTimerId)}`, {
+            replace: true
+          });
+        }}
+      />
     </>
   );
 };

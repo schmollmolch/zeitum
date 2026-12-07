@@ -3,7 +3,6 @@ import { map, flatMap, catchError, ignoreElements } from "rxjs/operators";
 import { ofType, combineEpics } from "redux-observable";
 import { Timer } from "../../../../types";
 import {
-  TimerActionTypes,
   PAUSE_TIMER,
   CONTINUE_TIMER,
   ADD_MINUTE_TIMER,
@@ -13,8 +12,9 @@ import {
   CreateTimerAction,
   TimerAction
 } from "./types";
+import { applyTimerTransition, TimerTransitionType } from "./transitions";
 import { addTimer, timersLoaded } from "./actions";
-import { AuthActionTypes, LOGIN_SUCCEEDED } from "../auth/types";
+import { LOGIN_SUCCEEDED } from "../auth/types";
 import { loginFailed } from "../auth/actions";
 import { RootAction } from "../types";
 import { auth } from "../../firebase";
@@ -31,65 +31,41 @@ const authHeaders = async (): Promise<Record<string, string>> => {
   return token ? { authorization: `Bearer ${token}` } : {};
 };
 
-const getTimers = (account: string): Observable<Timer[]> =>
-  from(
-    authHeaders().then(headers =>
-      fetch(`/api/timer?id=${encodeURIComponent(account)}`, {
-        headers: { accept: "application/json", ...headers }
-      })
-        .then(checkStatus)
-        .then(res => res.json() as Promise<Timer[]>)
-    )
-  );
-
-const syncTimer = (timer: Timer) =>
-  from(
-    (async () => {
-      const user = auth.currentUser;
-      if (!user) throw new Error("not logged in");
-      const headers = await authHeaders();
-      const res = await fetch(`/api/timer?id=${encodeURIComponent(user.uid)}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json", ...headers },
-        body: JSON.stringify(timer)
-      });
-      return checkStatus(res);
-    })()
-  );
-
-const updatedTimer = (action: TimerAction): Timer => {
-  const t = action.timer;
-  if (action.type === CONTINUE_TIMER) {
-    return { ...t, status: "running", started: new Date().toISOString() };
-  }
-  if (action.type === EXPIRE_TIMER) {
-    return { ...t, status: "expired", remainingSecondsSinceLastStart: 0 };
-  }
-  if (action.type === ADD_MINUTE_TIMER) {
-    if (t.status === "expired") {
-      return {
-        ...t,
-        status: "running",
-        started: new Date().toISOString(),
-        remainingSecondsSinceLastStart: 60
-      };
-    }
-    return { ...t, remainingSecondsSinceLastStart: t.remainingSecondsSinceLastStart + 60 };
-  }
-  return {
-    ...t,
-    status: "paused",
-    remainingSecondsSinceLastStart:
-      t.remainingSecondsSinceLastStart -
-      Math.floor((Date.now() - new Date(t.started).getTime()) / 1000)
-  };
+const apiTimerRequest = async (
+  method: "GET" | "POST" | "PATCH" | "DELETE",
+  timer?: Timer
+): Promise<Response> => {
+  const user = auth.currentUser;
+  if (!user) throw new Error("not logged in");
+  const headers = await authHeaders();
+  const params = new URLSearchParams({ id: user.uid });
+  if (method === "DELETE" && timer) params.set("timerId", timer.id);
+  const res = await fetch(`/api/timer?${params.toString()}`, {
+    method,
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      ...headers
+    },
+    body:
+      timer && (method === "POST" || method === "PATCH")
+        ? JSON.stringify(timer)
+        : undefined
+  });
+  return checkStatus(res);
 };
+
+const getTimers = (): Observable<Timer[]> =>
+  from(apiTimerRequest("GET").then(res => res.json() as Promise<Timer[]>));
 
 const syncEffect = (action$: Observable<RootAction>) =>
   action$.pipe(
     ofType(PAUSE_TIMER, CONTINUE_TIMER, ADD_MINUTE_TIMER, EXPIRE_TIMER),
-    map(a => updatedTimer(a as TimerAction)),
-    flatMap(syncTimer),
+    map(a => {
+      const action = a as TimerAction;
+      return applyTimerTransition(action.timer, action.type as TimerTransitionType);
+    }),
+    flatMap(timer => from(apiTimerRequest("PATCH", timer))),
     ignoreElements(),
     catchError(err => {
       console.error(err.message);
@@ -102,20 +78,7 @@ const createTimerEffect = (action$: Observable<RootAction>) =>
     ofType(CREATE_TIMER),
     map(a => (a as CreateTimerAction).timer),
     flatMap(timer =>
-      from(
-        (async () => {
-          const user = auth.currentUser;
-          if (!user) throw new Error("not logged in");
-          const headers = await authHeaders();
-          const res = await fetch(`/api/timer?id=${encodeURIComponent(user.uid)}`, {
-            method: "POST",
-            headers: { "content-type": "application/json", ...headers },
-            body: JSON.stringify(timer)
-          });
-          checkStatus(res);
-          return timer;
-        })()
-      )
+      from(apiTimerRequest("POST", timer)).pipe(map(() => timer))
     ),
     map(addTimer),
     catchError(err => {
@@ -128,24 +91,7 @@ const deleteTimerEffect = (action$: Observable<RootAction>) =>
   action$.pipe(
     ofType(DELETE_TIMER),
     map(a => (a as TimerAction).timer),
-    flatMap(timer =>
-      from(
-        (async () => {
-          const user = auth.currentUser;
-          if (!user) throw new Error("not logged in");
-          const headers = await authHeaders();
-          const res = await fetch(
-            `/api/timer?id=${encodeURIComponent(user.uid)}`,
-            {
-              method: "DELETE",
-              headers: { "content-type": "application/json", ...headers },
-              body: JSON.stringify(timer)
-            }
-          );
-          return checkStatus(res);
-        })()
-      )
-    ),
+    flatMap(timer => from(apiTimerRequest("DELETE", timer))),
     ignoreElements(),
     catchError(err => {
       console.error(err.message);
@@ -156,8 +102,7 @@ const deleteTimerEffect = (action$: Observable<RootAction>) =>
 const loadAfterLogin = (action$: Observable<RootAction>) =>
   action$.pipe(
     ofType(LOGIN_SUCCEEDED),
-    map(() => auth.currentUser?.uid || ""),
-    flatMap(getTimers),
+    flatMap(() => getTimers()),
     flatMap(timers => from([...timers.map(addTimer), timersLoaded()])),
     catchError(err => {
       console.error(err.message);

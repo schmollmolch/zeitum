@@ -1,5 +1,6 @@
-import { User, Timer } from "../../../../types";
-export interface TimerState extends User {
+import { Timer } from "../../../../types";
+export interface TimerState {
+  timers: Timer[];
   timersLoaded: boolean;
 }
 
