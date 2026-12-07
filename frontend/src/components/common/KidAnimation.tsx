@@ -37,6 +37,7 @@ export const KidAnimation = ({ status }: Props) => {
   }, [running, manual]);
 
   const switchScene = () => {
+    if (!running) return;
     setManual(true);
     setScene(prev => nextScene(prev));
   };
