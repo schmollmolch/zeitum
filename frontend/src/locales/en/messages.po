@@ -59,7 +59,7 @@ msgid "+1 min"
 msgstr "+1 min"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:173
+#: src/components/child/ChildView.tsx:174
 msgid "Notifications need the app on the home screen"
 msgstr "Add zeitum to your home screen (Share → Add to Home Screen), then open this timer link again to get notified."
 
@@ -88,7 +88,7 @@ msgid "Duration (minutes)"
 msgstr "Duration (minutes)"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:210
+#: src/components/child/ChildView.tsx:219
 msgid "Enable notifications"
 msgstr "Enable notifications"
 
@@ -140,12 +140,17 @@ msgid "No timers yet"
 msgstr "No timers yet"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:181
+#: src/components/child/ChildView.tsx:183
+msgid "Notifications are blocked for this app"
+msgstr "Notifications are blocked for this app. Enable them in Android settings (Settings → Apps → zeitum → Notifications), then tap Try again."
+
+#. js-lingui-explicit-id
+#: src/components/child/ChildView.tsx:189
 msgid "Notifications are blocked"
 msgstr "Notifications are blocked. Please allow them in the browser settings."
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:189
+#: src/components/child/ChildView.tsx:198
 msgid "Notifications not supported here"
 msgstr "Notifications are not supported in this browser."
 
@@ -159,14 +164,14 @@ msgstr "Pause"
 #~ msgstr "Pause"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:217
+#: src/components/child/ChildView.tsx:226
 #: src/components/login/Login.tsx:51
 #: src/components/login/QrScannerModal.tsx:31
 msgid "Scan QR code"
 msgstr "Scan QR code"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:155
+#: src/components/child/ChildView.tsx:156
 #: src/components/countdown/CountdownRunningState.tsx:64
 msgid "Timer expired!"
 msgstr "Timer expired!"
@@ -176,11 +181,11 @@ msgstr "Timer expired!"
 #~ msgstr "Timer expired!"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:127
+#: src/components/child/ChildView.tsx:128
 msgid "Timer not found"
 msgstr "Timer not found"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:202
+#: src/components/child/ChildView.tsx:211
 msgid "Try again"
 msgstr "Try again"

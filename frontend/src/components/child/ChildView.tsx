@@ -24,6 +24,7 @@ import { getCurrentSecondsLeft } from "../../../../timer-utils";
 import { format, getCountdownColor, LOW_TIME_SECONDS } from "../countdown";
 import {
   checkPushSupport,
+  isStandalone,
   PushSupportStatus,
   registerChildPush
 } from "../parent/push";
@@ -178,10 +179,18 @@ export const ChildView = () => {
           )}
           {pushStatus === "permission-denied" && (
             <IonBadge color="warning">
-              <Trans id="Notifications are blocked">
-                Notifications are blocked. Please allow them in the browser
-                settings.
-              </Trans>
+              {isStandalone() ? (
+                <Trans id="Notifications are blocked for this app">
+                  Notifications are blocked for this app. Enable them in
+                  Android settings (Settings \u2192 Apps \u2192 zeitum \u2192
+                  Notifications), then tap Try again.
+                </Trans>
+              ) : (
+                <Trans id="Notifications are blocked">
+                  Notifications are blocked. Please allow them in the browser
+                  settings.
+                </Trans>
+              )}
             </IonBadge>
           )}
           {pushStatus === "unsupported" && (
