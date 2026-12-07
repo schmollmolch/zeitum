@@ -28,6 +28,7 @@ import {
   registerChildPush
 } from "../parent/push";
 import { KidAnimation } from "../common/KidAnimation";
+import { playExpiryMelody } from "../common/melody";
 import { QrScannerModal } from "../login/QrScannerModal";
 import { appendTimerId, parseTimerIds } from "./timerIds";
 
@@ -46,6 +47,7 @@ export const ChildView = () => {
     null
   );
   const timerDocRefs = React.useRef<DocumentReference[]>([]);
+  const announcedExpired = React.useRef<Set<string>>(new Set());
 
   const refreshPushStatus = (refs: DocumentReference[]) => {
     refs.forEach(ref => {
@@ -97,6 +99,22 @@ export const ChildView = () => {
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, [timers]);
+
+  React.useEffect(() => {
+    if (!timers) return;
+    let newlyExpired = false;
+    timers.forEach(t => {
+      const left = secondsLeft[t.id] ?? getCurrentSecondsLeft(t);
+      const expired = t.status === "expired" || left <= 0;
+      if (expired && !announcedExpired.current.has(t.id)) {
+        announcedExpired.current.add(t.id);
+        newlyExpired = true;
+      } else if (!expired) {
+        announcedExpired.current.delete(t.id);
+      }
+    });
+    if (newlyExpired) playExpiryMelody();
+  }, [timers, secondsLeft]);
 
   let content: React.ReactNode;
   if (timers === undefined) {

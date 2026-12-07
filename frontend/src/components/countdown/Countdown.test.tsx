@@ -5,12 +5,16 @@ import { render, screen } from "@testing-library/react";
 import { I18nProvider } from "@lingui/react";
 import { i18n } from "../../i18n";
 import { Countdown, getCountdownColor, LOW_TIME_SECONDS } from "./Countdown";
+import { playExpiryMelody } from "../common/melody";
 import { Timer } from "../../../../types";
+
+vi.mock("../common/melody", () => ({ playExpiryMelody: vi.fn() }));
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.clearAllMocks();
 });
 
 it("is yellow at the 10 minute mark", () => {
@@ -68,4 +72,32 @@ it("still ticks every second while running", () => {
     vi.advanceTimersByTime(2000);
   });
   expect(screen.getByText("0:00:58")).toBeTruthy();
+});
+
+it("plays the expiry melody once and expires the timer when time runs out", () => {
+  vi.useFakeTimers();
+  const expireTimer = vi.fn();
+  render(
+    <I18nProvider i18n={i18n}>
+      <Countdown
+        timer={{
+          id: "t1",
+          name: "Test timer",
+          status: "running",
+          started: new Date().toISOString(),
+          remainingSecondsSinceLastStart: 2
+        }}
+        pauseTimer={() => {}}
+        continueTimer={() => {}}
+        expireTimer={expireTimer}
+        addMinuteTimer={() => {}}
+        onDelete={() => {}}
+      />
+    </I18nProvider>
+  );
+  act(() => {
+    vi.advanceTimersByTime(5000);
+  });
+  expect(expireTimer).toHaveBeenCalled();
+  expect(playExpiryMelody).toHaveBeenCalledTimes(1);
 });

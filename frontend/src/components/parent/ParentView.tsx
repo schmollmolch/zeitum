@@ -15,6 +15,7 @@ import {
 import { AppState } from "../../store";
 import { i18n } from "../../i18n";
 import { registerPush } from "./push";
+import { playExpiryMelody } from "../common/melody";
 import CreateTimerForm from "./CreateTimerForm";
 
 import { Progress } from "../common";
@@ -40,7 +41,10 @@ class ParentView extends React.Component<ParentProps, ParentState> {
     this.state = { deleteCandidate: null };
     void registerPush(timerId => {
       const timer = this.props.timers.find(t => t.id === timerId);
-      if (timer) this.props.expireTimer(timer);
+      if (timer) {
+        playExpiryMelody();
+        this.props.expireTimer(timer);
+      }
     });
   }
 

@@ -12,6 +12,7 @@ import { checkmarkOutline, linkOutline, trashOutline } from "ionicons/icons";
 import { Timer } from "../../../../types";
 import { getCurrentSecondsLeft } from "../../../../timer-utils";
 import { CountdownRunningState } from "./CountdownRunningState";
+import { playExpiryMelody } from "../common/melody";
 import { i18n } from "../../i18n";
 
 interface Props {
@@ -58,9 +59,16 @@ export const Countdown = (props: Props) => {
 
   React.useEffect(() => {
     if (props.timer.status !== "running") return;
+    let melodyPlayed = false;
     const interval = setInterval(() => {
       setTick(t => t + 1);
-      if (getCurrentSecondsLeft(props.timer) <= 0) expireTimerRef.current();
+      if (getCurrentSecondsLeft(props.timer) <= 0) {
+        if (!melodyPlayed) {
+          melodyPlayed = true;
+          playExpiryMelody();
+        }
+        expireTimerRef.current();
+      }
     }, 1000);
     return () => clearInterval(interval);
   }, [props.timer]);
