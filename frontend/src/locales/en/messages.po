@@ -14,28 +14,28 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/App.tsx:52
+#: src/App.tsx:63
 msgid "Logout"
 msgstr "Logout"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:76
+#: src/components/parent/ParentView.tsx:80
 msgid "Really delete this timer?"
 msgstr "Really delete this timer?"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:79
+#: src/components/parent/ParentView.tsx:83
 msgid "Cancel"
 msgstr "Cancel"
 
 #. js-lingui-explicit-id
-#: src/components/countdown/Countdown.tsx:83
-#: src/components/parent/ParentView.tsx:83
+#: src/components/countdown/Countdown.tsx:89
+#: src/components/parent/ParentView.tsx:87
 msgid "Delete"
 msgstr "Delete"
 
 #. js-lingui-explicit-id
-#: src/components/countdown/Countdown.tsx:108
+#: src/components/countdown/Countdown.tsx:112
 msgid "Copy link"
 msgstr "Copy link"
 
@@ -59,12 +59,12 @@ msgid "+1 min"
 msgstr "+1 min"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:118
+#: src/components/child/ChildView.tsx:173
 msgid "Notifications need the app on the home screen"
 msgstr "Add zeitum to your home screen (Share → Add to Home Screen), then open this timer link again to get notified."
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:66
+#: src/components/login/QrScannerModal.tsx:27
 msgid "Close"
 msgstr "Close"
 
@@ -88,17 +88,17 @@ msgid "Duration (minutes)"
 msgstr "Duration (minutes)"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:150
+#: src/components/child/ChildView.tsx:210
 msgid "Enable notifications"
 msgstr "Enable notifications"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:52
+#: src/components/parent/ParentView.tsx:56
 msgid "Hello {name}"
 msgstr "Hello {name}"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:44
+#: src/components/login/Login.tsx:37
 msgid "Hello Stranger"
 msgstr "Hello Stranger"
 
@@ -111,7 +111,7 @@ msgstr "Hello Stranger"
 #~ msgstr "Login"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:50
+#: src/components/login/Login.tsx:43
 msgid "Login Failed"
 msgstr "Login Failed"
 
@@ -120,7 +120,7 @@ msgstr "Login Failed"
 #~ msgstr "Login Failed"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:54
+#: src/components/login/Login.tsx:47
 msgid "Login with Google"
 msgstr "Login with Google"
 
@@ -135,17 +135,17 @@ msgid "New timer"
 msgstr "New timer"
 
 #. js-lingui-explicit-id
-#: src/components/parent/ParentView.tsx:95
+#: src/components/parent/ParentView.tsx:99
 msgid "No timers yet"
 msgstr "No timers yet"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:126
+#: src/components/child/ChildView.tsx:181
 msgid "Notifications are blocked"
 msgstr "Notifications are blocked. Please allow them in the browser settings."
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:134
+#: src/components/child/ChildView.tsx:189
 msgid "Notifications not supported here"
 msgstr "Notifications are not supported in this browser."
 
@@ -159,13 +159,14 @@ msgstr "Pause"
 #~ msgstr "Pause"
 
 #. js-lingui-explicit-id
-#: src/components/login/Login.tsx:58
-#: src/components/login/Login.tsx:70
+#: src/components/child/ChildView.tsx:217
+#: src/components/login/Login.tsx:51
+#: src/components/login/QrScannerModal.tsx:31
 msgid "Scan QR code"
 msgstr "Scan QR code"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:113
+#: src/components/child/ChildView.tsx:155
 #: src/components/countdown/CountdownRunningState.tsx:64
 msgid "Timer expired!"
 msgstr "Timer expired!"
@@ -175,6 +176,11 @@ msgstr "Timer expired!"
 #~ msgstr "Timer expired!"
 
 #. js-lingui-explicit-id
-#: src/components/child/ChildView.tsx:88
+#: src/components/child/ChildView.tsx:127
 msgid "Timer not found"
 msgstr "Timer not found"
+
+#. js-lingui-explicit-id
+#: src/components/child/ChildView.tsx:202
+msgid "Try again"
+msgstr "Try again"

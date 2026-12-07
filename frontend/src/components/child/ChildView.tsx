@@ -191,6 +191,17 @@ export const ChildView = () => {
               </Trans>
             </IonBadge>
           )}
+          {(pushStatus === "not-installed" ||
+            pushStatus === "permission-denied" ||
+            pushStatus === "unsupported") && (
+            <IonButton
+              size="small"
+              fill="outline"
+              onClick={() => refreshPushStatus(timerDocRefs.current)}
+            >
+              <Trans id="Try again">Try again</Trans>
+            </IonButton>
+          )}
           {pushStatus === "permission-default" && (
             <IonButton
               size="small"
