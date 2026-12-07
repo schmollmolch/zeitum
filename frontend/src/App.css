@@ -92,6 +92,14 @@
   margin: 0 16px 8px;
 }
 
+.child-status ion-badge {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+  padding: 8px 12px;
+  max-width: 100%;
+}
+
 .child-scan-qr {
   display: flex;
   justify-content: center;
