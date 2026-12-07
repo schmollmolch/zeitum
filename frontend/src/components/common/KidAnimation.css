@@ -112,11 +112,6 @@
   animation-delay: -1.05s;
 }
 
-.kid-animation.paused *,
-.kid-animation.expired * {
-  animation-play-state: paused;
-}
-
 @keyframes kid-sun-spin {
   to {
     transform: rotate(360deg);
@@ -427,6 +422,11 @@
   50% {
     transform: scaleY(0.6);
   }
+}
+
+.kid-animation.paused *,
+.kid-animation.expired * {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
