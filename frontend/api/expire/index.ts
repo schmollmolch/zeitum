@@ -35,7 +35,7 @@ export default async function (req: VercelRequest, res: VercelResponse) {
 
   const snap = await db
     .collectionGroup("timers")
-    .where("status", "==", "running")
+    .where("status", "in", ["running", "expired"])
     .get();
 
   const expired: { ownerUid: string; timer: Timer }[] = [];
