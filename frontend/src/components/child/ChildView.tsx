@@ -30,6 +30,7 @@ import {
 } from "../parent/push";
 import { KidAnimation } from "../common/KidAnimation";
 import { playExpiryMelody } from "../common/melody";
+import { notifyServerExpired } from "../../common/expire";
 import { QrScannerModal } from "../login/QrScannerModal";
 import { appendTimerId, parseTimerIds } from "./timerIds";
 
@@ -110,6 +111,7 @@ export const ChildView = () => {
       if (expired && !announcedExpired.current.has(t.id)) {
         announcedExpired.current.add(t.id);
         newlyExpired = true;
+        notifyServerExpired(t.id);
       } else if (!expired) {
         announcedExpired.current.delete(t.id);
       }

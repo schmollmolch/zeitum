@@ -19,11 +19,12 @@ Two access-control decisions are **intentional** — please don't "fix" them:
 
 Additionally:
 
-- `/api/expire` (the cron endpoint) is protected by the `x-cron-secret` header shared
-  with GitHub Actions (`CRON_SECRET`), compared in constant time and rejected when the
-  env var is unset.
+- `/api/expire?id=<timerId>` marks one timer expired and sends the expiry push. It is
+  unauthenticated on purpose: the timer UUID is the capability (same trust model as the
+  kids' view), and the endpoint is idempotent via the `notified` flag, so anyone holding
+  the link can at worst trigger the "time's up" notification early.
 - `/api/timer` validates the timer payload server-side (UUID id, name length, status
   enum, bounded remaining seconds) before writing.
 - The `VITE_FIREBASE_*` web config values are public by design; access control happens
   via Firebase security rules and the API token check. The service-account private key
-  (`FIREBASE_PRIVATE_KEY`) and `CRON_SECRET` exist only as server-side env vars.
+  (`FIREBASE_PRIVATE_KEY`) exists only as a server-side env var.
