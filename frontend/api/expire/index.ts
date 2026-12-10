@@ -1,73 +1,60 @@
-import { timingSafeEqual } from "node:crypto";
 import { VercelRequest, VercelResponse } from "@vercel/node";
 import { getMessaging } from "firebase-admin/messaging";
 import { db } from "../firebase-admin";
 import { Timer } from "../../../types";
 import { getCurrentSecondsLeft } from "../../../timer-utils";
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_TOKENS_PER_MULTICAST = 500;
 const DEAD_TOKEN_ERROR_CODES = new Set([
   "messaging/registration-token-not-registered",
   "messaging/invalid-registration-token"
 ]);
 
-const secretsMatch = (
-  provided: string | undefined,
-  expected: string | undefined
-): boolean => {
-  if (!provided || !expected) return false;
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-};
-
 export default async function (req: VercelRequest, res: VercelResponse) {
-  const provided = req.headers["x-cron-secret"];
-  if (
-    !secretsMatch(
-      typeof provided === "string" ? provided : undefined,
-      process.env.CRON_SECRET
-    )
-  ) {
-    res.status(401).send("Unauthorized");
+  const id = req.query.id;
+  if (!id || Array.isArray(id) || !UUID_PATTERN.test(id)) {
+    res.status(400).send("Bad Request");
     return;
   }
 
   const snap = await db
     .collectionGroup("timers")
-    .where("status", "in", ["running", "expired"])
+    .where("id", "==", id)
+    .limit(1)
     .get();
-
-  const expired: { ownerUid: string; timer: Timer }[] = [];
-  for (const docSnap of snap.docs) {
-    const timer = { id: docSnap.id, ...(docSnap.data() as Omit<Timer, "id">) };
-    if (timer.notified) continue;
-    if (getCurrentSecondsLeft(timer) === 0) {
-      const updated: Timer = {
-        ...timer,
-        status: "expired",
-        remainingSecondsSinceLastStart: 0,
-        notified: true
-      };
-      await docSnap.ref.set(updated, { merge: true });
-      const ownerUid = docSnap.ref.parent.parent?.id;
-      if (ownerUid) expired.push({ ownerUid, timer: updated });
-    }
+  if (snap.empty) {
+    res.status(404).send("Not Found");
+    return;
   }
 
-  for (const { ownerUid, timer } of expired) {
+  const docSnap = snap.docs[0];
+  const timer = { id: docSnap.id, ...(docSnap.data() as Omit<Timer, "id">) };
+  const expiredByClient =
+    (timer.status === "running" && getCurrentSecondsLeft(timer) === 0) ||
+    (timer.status === "expired" && timer.remainingSecondsSinceLastStart === 0);
+  if (timer.notified || !expiredByClient) {
+    res.status(200).json({ expired: 0 });
+    return;
+  }
+
+  const updated: Timer = {
+    ...timer,
+    status: "expired",
+    remainingSecondsSinceLastStart: 0,
+    notified: true
+  };
+  await docSnap.ref.set(updated, { merge: true });
+
+  const ownerUid = docSnap.ref.parent.parent?.id;
+  if (ownerUid) {
     const userDevices = await db
       .collection("users")
       .doc(ownerUid)
       .collection("devices")
       .get();
-    const timerDevices = await db
-      .collection("users")
-      .doc(ownerUid)
-      .collection("timers")
-      .doc(timer.id)
-      .collection("devices")
-      .get();
+    const timerDevices = await docSnap.ref.collection("devices").get();
     const tokens = [
       ...new Set([
         ...userDevices.docs.map(d => d.id),
@@ -95,18 +82,11 @@ export default async function (req: VercelRequest, res: VercelResponse) {
             .collection("devices")
             .doc(token)
             .delete(),
-          db
-            .collection("users")
-            .doc(ownerUid)
-            .collection("timers")
-            .doc(timer.id)
-            .collection("devices")
-            .doc(token)
-            .delete()
+          docSnap.ref.collection("devices").doc(token).delete()
         ])
       );
     }
   }
 
-  res.status(200).json({ expired: expired.length });
+  res.status(200).json({ expired: 1 });
 }

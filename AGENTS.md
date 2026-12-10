@@ -88,7 +88,7 @@ Recurring knowledge so it does not have to be re-gathered per session:
   checks + a working staging preview is `staging` merged into `main` (production, zeitum.de).
   This avoids adding a new Firebase authorized domain per feature branch.
 - Firebase Auth on any preview additionally needs the preview env vars to target `preview`
-  (they do: all `VITE_FIREBASE_*`/`FIREBASE_*`/`CRON_SECRET` are `production` + `preview`).
+  (they do: all `VITE_FIREBASE_*`/`FIREBASE_*` are `production` + `preview`).
 - Login providers: Firebase **Google** only (#3). "Daily budget" = one-time initial duration
   (#4). Hand-over via QR code + copyable link only, no email (#5).
 
@@ -111,8 +111,9 @@ Recurring knowledge so it does not have to be re-gathered per session:
   under `/api/*` during `vite dev`, so `yarn workspace @zeitum/app dev` is fully self-contained.
 - **Merging PRs happens in the GitHub UI** — mutating GitHub API calls (`gh pr merge`,
   `gh api PUT .../merge`) are blocked for the agent token; PRs stay green and mergeable.
-- Expiry cron: `.github/workflows/expire.yml` calls `https://zeitum.de/api/expire` with
-  header `x-cron-secret`.
+- Expiry is client-triggered (free tiers have no per-minute scheduler): when a timer
+  hits zero, the open parent/child view calls `GET /api/expire?id=<timerId>`, which
+  marks the timer expired and sends the FCM push. The timer UUID is the capability.
 - `zeitum-devops-agent` (Mistral managed agent) exists for Vercel deployment triage.
 
 ## Deploy targets

@@ -13,6 +13,7 @@ import { Timer } from "../../../../types";
 import { getCurrentSecondsLeft } from "../../../../timer-utils";
 import { CountdownRunningState } from "./CountdownRunningState";
 import { playExpiryMelody } from "../common/melody";
+import { notifyServerExpired } from "../../common/expire";
 import { i18n } from "../../i18n";
 
 interface Props {
@@ -66,6 +67,7 @@ export const Countdown = (props: Props) => {
         if (!melodyPlayed) {
           melodyPlayed = true;
           playExpiryMelody();
+          notifyServerExpired(props.timer.id);
         }
         expireTimerRef.current();
       }
