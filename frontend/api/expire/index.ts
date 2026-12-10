@@ -10,20 +10,22 @@ const UUID_PATTERN =
 const MAX_TOKENS_PER_MULTICAST = 500;
 const DEAD_TOKEN_ERROR_CODES = new Set([
   "messaging/registration-token-not-registered",
-  "messaging/invalid-registration-token"
+  "messaging/invalid-registration-token",
 ]);
 
 const isDue = (timer: Timer): boolean =>
   (timer.status === "running" && getCurrentSecondsLeft(timer) === 0) ||
   (timer.status === "expired" && timer.remainingSecondsSinceLastStart === 0);
 
-const expireAndNotify = async (docSnap: QueryDocumentSnapshot): Promise<void> => {
+const expireAndNotify = async (
+  docSnap: QueryDocumentSnapshot,
+): Promise<void> => {
   const timer = { id: docSnap.id, ...(docSnap.data() as Omit<Timer, "id">) };
   const updated: Timer = {
     ...timer,
     status: "expired",
     remainingSecondsSinceLastStart: 0,
-    notified: true
+    notified: true,
   };
   await docSnap.ref.set(updated, { merge: true });
 
@@ -37,33 +39,33 @@ const expireAndNotify = async (docSnap: QueryDocumentSnapshot): Promise<void> =>
   const timerDevices = await docSnap.ref.collection("devices").get();
   const tokens = [
     ...new Set([
-      ...userDevices.docs.map(d => d.id),
-      ...timerDevices.docs.map(d => d.id)
-    ])
+      ...userDevices.docs.map((d) => d.id),
+      ...timerDevices.docs.map((d) => d.id),
+    ]),
   ].slice(0, MAX_TOKENS_PER_MULTICAST);
   if (tokens.length === 0) return;
   const response = await getMessaging().sendEachForMulticast({
     tokens,
     notification: {
       title: "zeitum",
-      body: `Zeit ist um: ${timer.name}. Bis bald!`
+      body: `Zeit ist um: ${timer.name}. Bis bald!`,
     },
-    data: { timerId: timer.id }
+    data: { timerId: timer.id },
   });
   const deadTokens = tokens.filter((_, i) => {
     const code = response.responses[i].error?.code;
     return code !== undefined && DEAD_TOKEN_ERROR_CODES.has(code);
   });
   await Promise.all(
-    deadTokens.flatMap(token => [
+    deadTokens.flatMap((token) => [
       db
         .collection("users")
         .doc(ownerUid)
         .collection("devices")
         .doc(token)
         .delete(),
-      docSnap.ref.collection("devices").doc(token).delete()
-    ])
+      docSnap.ref.collection("devices").doc(token).delete(),
+    ]),
   );
 };
 
@@ -97,11 +99,10 @@ export default async function (req: VercelRequest, res: VercelResponse) {
 
   // No id: scan all timers. Safe to expose without a secret because a timer
   // is only expired when it is actually due (server-side check) and the
-  // notified flag makes the push fire exactly once.
-  const snap = await db
-    .collectionGroup("timers")
-    .where("status", "in", ["running", "expired"])
-    .get();
+  // notified flag makes the push fire exactly once. No `where` filter: a
+  // collection-group query on `status` would need a collection-group index
+  // that does not exist, so we filter in memory instead.
+  const snap = await db.collectionGroup("timers").get();
   let expired = 0;
   for (const docSnap of snap.docs) {
     const timer = { id: docSnap.id, ...(docSnap.data() as Omit<Timer, "id">) };
