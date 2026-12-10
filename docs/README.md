@@ -19,10 +19,13 @@ Two access-control decisions are **intentional** — please don't "fix" them:
 
 Additionally:
 
-- `/api/expire?id=<timerId>` marks one timer expired and sends the expiry push. It is
-  unauthenticated on purpose: the timer UUID is the capability (same trust model as the
-  kids' view), and the endpoint is idempotent via the `notified` flag, so anyone holding
-  the link can at worst trigger the "time's up" notification early.
+- `/api/expire?id=<timerId>` marks one timer expired and sends the expiry push.
+  `/api/expire` without an id scans all timers (for a plain GET-only cron service).
+  Both are unauthenticated on purpose: the timer UUID is the capability (same trust
+  model as the kids' view), and a timer is only ever expired when it is actually due
+  (server-side check) with the push sent exactly once via the `notified` flag — so
+  anyone can trigger the check, but no one can expire a timer early. Worst case for a
+  leaked link: an early "time's up" notification.
 - `/api/timer` validates the timer payload server-side (UUID id, name length, status
   enum, bounded remaining seconds) before writing.
 - The `VITE_FIREBASE_*` web config values are public by design; access control happens

@@ -113,7 +113,9 @@ Recurring knowledge so it does not have to be re-gathered per session:
   `gh api PUT .../merge`) are blocked for the agent token; PRs stay green and mergeable.
 - Expiry is client-triggered (free tiers have no per-minute scheduler): when a timer
   hits zero, the open parent/child view calls `GET /api/expire?id=<timerId>`, which
-  marks the timer expired and sends the FCM push. The timer UUID is the capability.
+  marks the timer expired and sends the FCM push. `GET /api/expire` without id scans
+  all due timers and is safe to call from a GET-only cron service (due-ness is checked
+  server-side, push fires once via `notified`). The timer UUID is the capability.
 - `zeitum-devops-agent` (Mistral managed agent) exists for Vercel deployment triage.
 
 ## Deploy targets
