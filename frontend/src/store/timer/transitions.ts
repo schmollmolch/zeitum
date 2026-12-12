@@ -3,7 +3,7 @@ import {
   ADD_MINUTE_TIMER,
   CONTINUE_TIMER,
   EXPIRE_TIMER,
-  PAUSE_TIMER
+  PAUSE_TIMER,
 } from "./types";
 
 export type TimerTransitionType =
@@ -14,10 +14,15 @@ export type TimerTransitionType =
 
 export const applyTimerTransition = (
   timer: Timer,
-  type: TimerTransitionType
+  type: TimerTransitionType,
 ): Timer => {
   if (type === CONTINUE_TIMER) {
-    return { ...timer, status: "running", started: new Date().toISOString() };
+    return {
+      ...timer,
+      status: "running",
+      started: new Date().toISOString(),
+      notified: false,
+    };
   }
   if (type === EXPIRE_TIMER) {
     return { ...timer, status: "expired", remainingSecondsSinceLastStart: 0 };
@@ -28,12 +33,13 @@ export const applyTimerTransition = (
         ...timer,
         status: "running",
         started: new Date().toISOString(),
-        remainingSecondsSinceLastStart: 60
+        remainingSecondsSinceLastStart: 60,
+        notified: false,
       };
     }
     return {
       ...timer,
-      remainingSecondsSinceLastStart: timer.remainingSecondsSinceLastStart + 60
+      remainingSecondsSinceLastStart: timer.remainingSecondsSinceLastStart + 60,
     };
   }
   return {
@@ -41,6 +47,6 @@ export const applyTimerTransition = (
     status: "paused",
     remainingSecondsSinceLastStart:
       timer.remainingSecondsSinceLastStart -
-      Math.floor((Date.now() - new Date(timer.started).getTime()) / 1000)
+      Math.floor((Date.now() - new Date(timer.started).getTime()) / 1000),
   };
 };
