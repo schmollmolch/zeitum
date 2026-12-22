@@ -9,12 +9,13 @@
     "directory": "frontend/api"
   },
   "dependencies": {
-    "firebase-admin": "^14.5.1"
+    "firebase-admin": "^14.7.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@vercel/node": "^42.0.2",
-    "typescript": "^7.0.2"
+    "@vercel/build-utils": "^15.16.0",
+    "@vercel/node": "^43.0.0",
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=24"
