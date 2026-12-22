@@ -27,6 +27,8 @@
     "node": ">=24"
   },
   "resolutions": {
-    "jose": "5.10.0"
+    "jose": "5.10.0",
+    "undici@npm:5.28.4": "npm:^6.29.2",
+    "path-to-regexp@npm:6.1.0": "npm:^6.3.0"
   }
 }
